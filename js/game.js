@@ -112,7 +112,7 @@ function viewPage(i){
  }
  let listen=pageButton('♫ '+(i<12?d[5]:'テーマを聴く'),()=>{
   if(listenId===i){quietPage();listen.textContent='♫ '+(i<12?d[5]:'テーマを聴く');return}
-  enableEffects();playing=true;listenId=i;openTrack(tuneFor(i));listen.textContent='■ 試聴を止める'
+  playing=true;enableEffects();listenId=i;openTrack(tuneFor(i));listen.textContent='■ 試聴を止める'
  })
  act.replaceChildren(pageButton('紹介を再生',()=>play(1),'alt'))
  if(magic)act.append(pageButton(i===13?'再会を再生':'変身を再生',()=>play(2),'hot'))
@@ -572,7 +572,37 @@ g.restore();oval(-61,-26,15,7,'#dbffffa8');oval(-79,-16,7,4,'#ffffffaf');g.resto
 function line(x,y,u,v,color,width){g.strokeStyle=color;g.lineWidth=width;g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke()}
 function ripple(x,y,r){for(let n=0;n<3;n++){let q=(t*.43+n/3)%1;oval(x,y,25+q*r,9+q*r*.28,null,'rgba(169,243,255,'+(.65*(1-q))+')',5)}}
 function star2(x,y,r,c){g.beginPath();for(let i=0;i<10;i++){let k=TAU*i/10-Math.PI/2,rad=r*(i%2?.46:1);g.lineTo(x+Math.cos(k)*rad,y+Math.sin(k)*rad)}g.closePath();g.fillStyle=c;g.fill()}
-function enableEffects(){try{if(!audioCtx)audioCtx=new AudioContext();if(audioCtx.state==='suspended')audioCtx.resume()}catch{}}
+// iOS Safari requires an actual tap to unlock audio, and can interrupt it
+// after switching apps, locking the screen or changing the audio route.
+function syncSoundButton(){
+ const on=playing&&audioCtx?.state==='running';
+ text('sound',playing?(on?'音を切る':'音を再開'):'音を入れる');
+ $('sound').setAttribute('aria-pressed',String(!!on));
+}
+function enableEffects(){
+ try{
+  if(navigator.audioSession){try{navigator.audioSession.type='playback'}catch{}}
+  if(!audioCtx){
+   const AudioEngine=window.AudioContext||window.webkitAudioContext;
+   if(!AudioEngine)return;
+   audioCtx=new AudioEngine();
+   audioCtx.addEventListener('statechange',syncSoundButton);
+  }
+  if(audioCtx.state!=='running'&&audioCtx.state!=='closed'){
+   // Both calls happen inside the input event, before any asynchronous fetch.
+   const silent=audioCtx.createBufferSource();
+   silent.buffer=audioCtx.createBuffer(1,1,audioCtx.sampleRate);
+   silent.connect(audioCtx.destination);
+   silent.onended=()=>silent.disconnect();
+   silent.start(0);
+   audioCtx.resume().then(syncSoundButton).catch(syncSoundButton);
+  }
+ }catch{}
+ syncSoundButton();
+}
+function resumeGameAudio(){
+ if(playing&&!document.hidden&&audioCtx&&audioCtx.state!=='running')enableEffects();
+}
 function sfx(type){
 if(!playing||!audioCtx)return;let ac=audioCtx,now=ac.currentTime,o=ac.createOscillator(),v=ac.createGain(),[lo,hi,d]=({slice:[1100,75,.14],splash:[230,850,.22],hit:[190,35,.22],magic:[110,1400,.54],dodge:[700,1700,.12],wind:[335,95,.24]})[type]||[300,70,.2]
 o.type=type==='hit'?'triangle':'sine';o.frequency.setValueAtTime(lo,now);o.frequency.exponentialRampToValueAtTime(hi,now+d);v.gain.setValueAtTime(.001,now);v.gain.linearRampToValueAtTime(.092,now+.015);v.gain.exponentialRampToValueAtTime(.001,now+d);o.connect(v);v.connect(ac.destination);o.start();o.stop(now+d+.01)
@@ -627,7 +657,9 @@ async function openTrack(id){
  if(!ctx)throw Error('audio')
  let buffer=musicBuffers.get(id)
  if(!buffer){
- buffer=await ctx.decodeAudioData(await (await fetch(id===23?sound.src:trackData[id])).arrayBuffer())
+ const response=await fetch(id===23?sound.src:trackData[id]);
+ if(!response.ok)throw Error('audio download '+response.status);
+ buffer=await ctx.decodeAudioData(await response.arrayBuffer())
  if(token!==stamp||!playing)return
  musicBuffers.set(id,buffer)
  if(musicBuffers.size>3)musicBuffers.delete(musicBuffers.keys().next().value)
@@ -651,12 +683,31 @@ function scoreAuto(dt){
  if(waitCue<=0)openTrack(id)
 }
 function soundOn(){
- enableEffects();playing=true;text('sound','音を切る');waitCue=0;requested=soundtrack()
+ playing=true;enableEffects();waitCue=0;requested=soundtrack()
  if(current!==requested||!musicSource)openTrack(requested)
 }
-function soundOff(){opEpoch=null;playing=false;requested=-1;openTrack(-1);text('sound','音を入れる')}
-$('sound').onclick=()=>{if(playing)soundOff();else soundOn();if(useFilm)film.muted=!playing;if(phase==='studio')discPanel()}
-document.addEventListener('visibilitychange',()=>{if(playing&&audioCtx){if(document.hidden)audioCtx.suspend().catch(()=>{});else audioCtx.resume().catch(()=>{})}})
+function soundOff(){opEpoch=null;playing=false;requested=-1;openTrack(-1);syncSoundButton()}
+$('sound').onclick=()=>{
+ if(playing&&audioCtx?.state==='running')soundOff();
+ else if(playing&&audioCtx)enableEffects();
+ else soundOn();
+ if(useFilm)film.muted=!playing;
+ if(phase==='studio')discPanel();
+};
+$('sound').setAttribute('aria-pressed','false');
+document.addEventListener('visibilitychange',()=>{
+ if(playing&&audioCtx){
+  if(document.hidden)audioCtx.suspend().catch(()=>{});
+  else resumeGameAudio();
+ }
+});
+window.addEventListener('pageshow',resumeGameAudio);
+window.addEventListener('focus',resumeGameAudio);
+// Do not enable sound for players who chose silence. A subsequent tap
+// recovers an interrupted context even when an automatic resume was refused.
+document.addEventListener('click',e=>{
+ if(!e.target.closest?.('#sound'))resumeGameAudio();
+},true);
 function drumSound(good,bell=false){
  if(!playing||!audioCtx)return
  let ctx=audioCtx,now=ctx.currentTime
@@ -3323,8 +3374,36 @@ const fxFor={
  'slime:morph2':'Transform','winA:morphBack':'Transform','winA:bubbleRide':'Bubble-Ride','dragon:dragonFog':'Wind',
  'river:adminMagic':'River-Purify','chair2:chairDown2':'Shrine-Evening','chairUp:chairReflect':'Mirror','ground:groundMirror':'Mirror','together:team2':'Sword'
 };
-function stopFineFx(){if(fxAudio){fxAudio.pause();fxAudio=null}fxTag=''}
-function cueFineFx(k,tag){if(!playing||!k||fxTag===tag)return;stopFineFx();fxTag=tag;try{fxAudio=new Audio(ch2FxData[k]);fxAudio.volume=k==='Shrine-Evening'?.27:.45;fxAudio.play().catch(()=>{})}catch{}}
+// Use the already unlocked Web Audio context for scene-triggered effects.
+const fineFxBuffers=new Map();
+function stopFineFx(){
+ if(fxAudio){try{fxAudio.source?.stop();fxAudio.source?.disconnect();fxAudio.gain?.disconnect()}catch{}fxAudio=null}
+ fxTag='';
+}
+async function cueFineFx(k,tag){
+ if(!playing||!audioCtx||!k||fxTag===tag)return;
+ stopFineFx();fxTag=tag;
+ const fx={source:null,gain:null,ended:false};
+ fxAudio=fx;
+ try{
+  const ctx=audioCtx;
+  let buffer=fineFxBuffers.get(k);
+  if(!buffer){
+   const response=await fetch(ch2FxData[k]);
+   if(!response.ok)throw Error('effect download '+response.status);
+   buffer=await ctx.decodeAudioData(await response.arrayBuffer());
+   if(fxAudio!==fx||!playing)return;
+   fineFxBuffers.set(k,buffer);
+   if(fineFxBuffers.size>2)fineFxBuffers.delete(fineFxBuffers.keys().next().value);
+  }
+  if(fxAudio!==fx||!playing)return;
+  fx.source=ctx.createBufferSource();fx.gain=ctx.createGain();
+  fx.source.buffer=buffer;fx.gain.gain.value=k==='Shrine-Evening'?.27:.45;
+  fx.source.connect(fx.gain);fx.gain.connect(ctx.destination);
+  fx.source.onended=()=>{fx.ended=true;fx.source.disconnect();fx.gain.disconnect()};
+  fx.source.start();
+ }catch{fx.ended=true}
+}
 const ch2StepFine=step;
 step=function(dt){ch2StepFine(dt);if(chapter===1&&phase==='talk'&&scene==='cultureAwaken'&&playing&&t-officeStart<3){cueFineFx('Transform','culture-transform');return}if(chapter!==2||!playing){if(fxAudio)stopFineFx();return}
  let tag=storyStage+':'+scene, k=fxFor[tag];
