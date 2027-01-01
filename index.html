@@ -1,9 +1,21 @@
 
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#052836"><title>異世界みくら冒険記 ｜ 第０章 いつもの御蔵 ｜ 第１章 水鏡の声</title>
-<link rel="stylesheet" href="css/game.css"></head>
+<link rel="stylesheet" href="css/game.css">
+<style>
+#fullscreenBtn{display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;border-color:#d5bc7a;color:#ffe4a3}
+#fullscreenBtn[aria-pressed="true"]{background:#745c29;color:#fff4cd}
+#fullscreenBtn span{display:inline;flex:none;order:0;color:inherit;font-size:inherit;letter-spacing:0;text-align:center}
+#fullscreenBtn .fs-icon{font-size:17px;line-height:1}
+:root:fullscreen,:root:-webkit-full-screen{background:#042331}
+:root.game-expanded body{min-height:100dvh}
+@media(min-width:681px) and (min-height:551px){
+ :root:fullscreen main,:root.game-expanded main{width:min(97vw,calc((100dvh - 290px)*1.777));max-width:none}
+}
+@media(max-width:580px){header nav{gap:5px}header nav button{padding-inline:9px}:root.game-expanded main{width:98vw;margin:4px auto}}
+</style></head>
 <body><main>
-<header><h1>異世界みくら冒険記</h1><span id=chapter>第０章</span><nav><button id=sound>音を入れる</button><button id=mapBtn disabled>地図</button><button id=book disabled>旅の手帳</button><button id=albumBtn disabled>仲間図鑑</button></nav></header>
+<header><h1>異世界みくら冒険記</h1><span id=chapter>第０章</span><nav><button id=sound>音を入れる</button><button id=mapBtn disabled>地図</button><button id=book disabled>旅の手帳</button><button id=albumBtn disabled>仲間図鑑</button><button id="fullscreenBtn" type="button" aria-pressed="false" title="ゲームを全画面で表示"><span class="fs-icon" aria-hidden="true">⛶</span><span id="fullscreenLabel">全画面</span></button></nav></header>
 <div id=clockLine hidden></div><div id=quest hidden></div><figure><canvas width=1672 height=941 aria-label="冒険の画面。下のボタンでも操作できます。"></canvas><video id=openingFilm src="assets/video/video-28.mp4" playsinline webkit-playsinline preload="metadata" hidden aria-label="天翔ける御蔵　タップで一時停止・再開"></video><button type=button hidden id=skySwitch>背景を動かす</button><div id=status></div></figure>
 <section id=panel><div id=talkRow><canvas id=talkPortrait width=256 height=256 hidden></canvas><div id=talkBody><div id=speaker></div><div id=speech aria-live=polite>御蔵の景色を読み込んでいます…</div></div></div>
 <div id=namebox hidden><label for=nm>主人公の名前</label><input id=nm maxlength=10 placeholder="おまかせでもOK" autocomplete=off></div>
@@ -18,4 +30,34 @@
 <script src="chapters/chapter0.js"></script>
 <script src="chapters/chapter1.js"></script>
 <script src="chapters/chapter2.js"></script>
-<script src="js/game.js"></script></body></html>
+<script src="js/game.js"></script>
+<script>
+(()=>{
+ const root=document.documentElement, button=document.getElementById('fullscreenBtn'), label=document.getElementById('fullscreenLabel');
+ const request=root.requestFullscreen||root.webkitRequestFullscreen;
+ const exit=document.exitFullscreen||document.webkitExitFullscreen;
+ const active=()=>Boolean(document.fullscreenElement||document.webkitFullscreenElement);
+ const expanded=()=>root.classList.contains('game-expanded');
+ const supported=()=>Boolean(request&&exit&&(document.fullscreenEnabled??document.webkitFullscreenEnabled??true));
+ function sync(){
+   const on=active()||expanded();
+   button.setAttribute('aria-pressed',String(on));
+   label.textContent=on?(active()?'全画面解除':'拡大解除'):(supported()?'全画面':'拡大表示');
+   button.title=on?'通常表示に戻す':supported()?'ゲームを全画面で表示':'画面を拡大（ブラウザのバーは残ります）';
+ }
+ function expand(){root.classList.add('game-expanded');sync();}
+ button.addEventListener('click',async()=>{
+   if(active()){try{await exit.call(document);}catch(e){}}
+   else if(expanded()){root.classList.remove('game-expanded');}
+   else if(supported()){try{await request.call(root);}catch(e){expand();}}
+   else{expand();}
+   sync();
+ });
+ document.addEventListener('fullscreenchange',sync);
+ document.addEventListener('webkitfullscreenchange',sync);
+ document.addEventListener('keydown',e=>{
+   if(e.key==='Escape'&&expanded()&&!document.querySelector('dialog[open]')){root.classList.remove('game-expanded');sync();}
+ });
+ sync();
+})();
+</script></body></html>
