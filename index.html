@@ -20,11 +20,11 @@
 }
 @media(max-width:580px){header nav{gap:5px}header nav button{padding-inline:9px}:root.game-expanded main{width:98vw;margin:4px auto}}
 </style>
-<link rel="stylesheet" href="css/mobile.css?v=1">
+<link rel="stylesheet" href="css/mobile.css?v=2">
 </head>
 <body><main>
 <header><h1>異世界みくら冒険記</h1><span id=chapter>第０章</span><nav><button id=sound>音を入れる</button><button id=mapBtn disabled>地図</button><button id=book disabled>旅の手帳</button><button id=albumBtn disabled>仲間図鑑</button><button id="fullscreenBtn" type="button" aria-pressed="false" title="ゲームを全画面で表示"><span class="fs-icon" aria-hidden="true">⛶</span><span id="fullscreenLabel">全画面</span></button><button id="installBtn" type="button" hidden>アプリにする</button></nav></header>
-<div id=clockLine hidden></div><div id=quest hidden></div><figure><canvas width=1672 height=941 aria-label="冒険の画面。下のボタンでも操作できます。"></canvas><video id=openingFilm src="assets/video/video-28.mp4" playsinline webkit-playsinline preload="metadata" hidden aria-label="天翔ける御蔵　タップで一時停止・再開"></video><button type=button hidden id=skySwitch>背景を動かす</button><div id=status></div></figure>
+<div id=clockLine hidden></div><div id=quest hidden></div><div class="gameStage"><figure><canvas width=1672 height=941 aria-label="冒険の画面。下のボタンでも操作できます。"></canvas><video id=openingFilm src="assets/video/video-28.mp4" playsinline webkit-playsinline preload="metadata" hidden aria-label="天翔ける御蔵　タップで一時停止・再開"></video><button type=button hidden id=skySwitch>背景を動かす</button><div id=status></div></figure></div>
 <section id=panel><div id=talkRow><canvas id=talkPortrait width=256 height=256 hidden></canvas><div id=talkBody><div id=speaker></div><div id=speech aria-live=polite>御蔵の景色を読み込んでいます…</div></div></div>
 <div id=namebox hidden><label for=nm>主人公の名前</label><input id=nm maxlength=10 placeholder="おまかせでもOK" autocomplete=off></div>
 <div id=buttons class=buttons></div><div id=note class=note></div></section>

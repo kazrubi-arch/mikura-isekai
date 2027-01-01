@@ -58,3 +58,69 @@
  :root[data-game-layout="controls"] #panel #buttons{flex-shrink:0}
  :root[data-game-layout="controls"] #panel #talkRow{flex-shrink:0}
 }
+
+/* Fit the entire stage into the actual remaining viewport, rather than
+   estimating header and dialogue height with fixed pixel deductions. */
+.gameStage{display:contents}
+@media (min-width:681px) and (min-height:551px){
+ body{display:block;min-height:100vh;min-height:100dvh;padding:0;overflow:auto}
+ main,:root:fullscreen main,:root.game-expanded main{
+  width:min(97vw,1440px);min-width:0;max-width:none;
+  height:calc(100vh - 12px);height:calc(100dvh - 12px);
+  margin:6px auto;display:grid;grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:4px;
+  align-items:stretch;
+ }
+ main>header{grid-row:1;padding:2px 0 4px;min-width:0}
+ main>#clockLine{grid-row:2;padding:0 8px;line-height:1.4}
+ main>#quest{grid-row:3;margin:0;line-height:1.35;padding:3px 6px}
+ main>.gameStage{grid-row:4;display:grid;min-height:0;min-width:0;container-type:size;place-items:center}
+ main>.gameStage>figure{
+  width:min(100%,177.683cqh);height:auto;max-height:none;max-width:none;
+  min-width:0;margin:0;aspect-ratio:1672/941;
+ }
+ main>#panel{grid-row:5;min-height:0;max-height:45dvh;overflow:auto;overscroll-behavior:contain;padding:3px 0}
+ #talkRow,#talkRow:has(#talkPortrait[hidden]){min-height:0;padding:8px 12px;margin-bottom:6px}
+ #talkPortrait{width:clamp(50px,9dvh,82px)}
+ #talkBody #speech{font-size:clamp(15px,1.75dvh,19px);line-height:1.38;margin:3px 0 0}
+ #note{margin-top:5px}
+ #buttons button{min-height:38px;padding-block:5px}
+ #panel.fight{min-height:0}
+}
+@media (orientation:landscape) and (max-height:550px){
+ /* A separate control column keeps dialogue and buttons off the artwork. */
+ main,:root.game-expanded main,:root:fullscreen main,:root[data-game-layout="controls"] main{
+  grid-template-columns:minmax(0,1fr) minmax(190px,32%);
+  grid-template-rows:auto auto minmax(0,1fr);
+  gap:3px 6px;padding:0 5px 5px;
+ }
+ main>header{grid-row:1;grid-column:1/-1}
+ main>#clockLine:not([hidden]),main>#quest:not([hidden]),:root[data-game-layout="controls"] main>#quest:not([hidden]){
+  position:static;max-width:none;grid-row:2;margin:0;padding:2px 4px;
+  white-space:normal;line-height:1.2;min-width:0;
+ }
+ main>#clockLine{grid-column:1}
+ main>#quest{grid-column:2;text-align:right}
+ main>.gameStage{display:grid;grid-row:3;grid-column:1;min-height:0;min-width:0;container-type:size;place-items:center}
+ main>.gameStage>figure{
+  width:min(100%,177.683cqh);height:auto;max-height:none;max-width:none;
+  min-width:0;margin:0;aspect-ratio:1672/941;
+ }
+ main>#panel,:root[data-game-layout="controls"] main>#panel{
+  grid-row:3;grid-column:2;align-self:stretch;width:100%;min-height:0;
+  max-height:none;position:relative;overflow:auto;padding:5px;
+  display:flex;flex-direction:column;justify-content:flex-start;
+  border-radius:8px;background:#062736;
+ }
+ :root[data-game-phase="ch34Cinema"] main>#panel,
+ :root[data-game-phase="anim2"] main>#panel,
+ :root[data-game-phase="openingShow"] main>#panel{max-width:none}
+ main>#panel #talkRow,main>#panel #buttons{flex-shrink:0}
+ #panel.fight{min-height:0}
+}
+@media (orientation:portrait) and (max-width:680px){
+ body{align-content:start}
+ main{min-width:0}
+ main>.gameStage{display:contents}
+ main>.gameStage>figure{width:100%;height:auto;max-height:none;max-width:none;aspect-ratio:1672/941}
+}

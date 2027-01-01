@@ -1,5 +1,5 @@
 // Change VERSION with each release. Scope stays inside this game.
-const VERSION = 'pwa-20270101-2';
+const VERSION = 'pwa-20270101-3';
 const PREFIX = 'mikura-isekai-';
 const SHELL = PREFIX + 'shell-' + VERSION;
 const MEDIA = PREFIX + 'media-' + VERSION;
