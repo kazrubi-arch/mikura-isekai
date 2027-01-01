@@ -1,0 +1,60 @@
+/* Preserve the game's original 1672:941 canvas and pointer coordinates. */
+#installBtn{border-color:#d5bc7a;color:#ffe4a3}
+#installDialog{width:min(400px,92vw);max-height:90dvh;overflow:auto;padding:0 16px 16px}
+#installDialog img{border-radius:18px;display:block;margin:12px auto}
+#installDialog #installHelp{text-align:left;line-height:1.65}
+@media (max-width:750px) and (orientation:portrait){
+ body{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);align-content:start}
+ main{width:96%;min-width:0;margin:6px auto 12px}
+ header{gap:4px;padding:4px 0 7px}
+ header nav{gap:4px;justify-content:center}
+ header nav button{min-height:38px;font-size:12px;padding:4px 9px}
+ header span#chapter{flex:100%;text-align:center}
+}
+@media (orientation:landscape) and (max-height:550px){
+ :root,body{background:#041c29}
+ body{display:block;min-height:100svh;min-height:100dvh;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+ main,:root.game-expanded main{position:relative;width:100%;height:calc(100svh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-width:0;max-width:none;margin:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:0;align-items:stretch}
+ header{height:auto;min-height:35px;padding:2px 6px;gap:5px;flex-wrap:nowrap;justify-content:space-between;z-index:4}
+ header h1{font-size:clamp(11px,2vw,17px);letter-spacing:0;white-space:nowrap;margin:0}
+ header span#chapter{flex:1;font-size:10px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;order:0}
+ header nav{flex-wrap:nowrap;gap:3px;margin:0}
+ header nav button{min-height:32px;padding:3px 7px;font-size:11px;white-space:nowrap}
+ #fullscreenBtn .fs-icon{font-size:13px}
+ #clockLine:not([hidden]),#quest:not([hidden]){position:absolute;z-index:3;top:38px;max-width:48%;margin:0;font-size:10px;line-height:1.35;padding:2px 5px;border-radius:4px;background:#042331bc;pointer-events:none}
+ #clockLine{left:5px}#quest{right:5px;text-align:right}
+ main>figure{grid-row:2;grid-column:1;align-self:center;justify-self:center;width:100%;max-width:calc((100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 39px)*1.77683);max-height:none;aspect-ratio:1672/941;margin:0;border-radius:6px;box-shadow:none}
+ #panel{grid-row:2;grid-column:1;align-self:end;justify-self:center;position:relative;z-index:3;width:min(100%,740px);max-height:48%;overflow:auto;overscroll-behavior:contain;min-height:0;padding:3px 6px 4px;background:linear-gradient(0deg,#041b29ed,#041b29b0);border:1px solid #a5b5b143;border-radius:9px 9px 0 0}
+ #talkRow,#talkRow:has(#talkPortrait[hidden]),#panel.fight #talkRow,#panel.opPlayer #talkRow{min-height:0;margin:0 0 3px;padding:3px 6px;gap:7px;background:#062736bc;border-radius:6px}
+ #talkPortrait{width:38px}
+ #talkBody #speaker{font-size:11px;line-height:1.25}
+ #talkBody #speech{font-size:14px;line-height:1.35;margin:2px 0 0}
+ #buttons{gap:4px}
+ #buttons button{min-height:34px;padding:4px 11px;font-size:13px;line-height:1.2;white-space:normal}
+ #note{font-size:10px;line-height:1.25;margin-top:3px}
+ #note:empty{display:none}
+ /* Cinematic cuts keep the picture as large as possible; controls are compact. */
+ :root[data-game-phase="anim2"] #panel,:root[data-game-phase="openingShow"] #panel{max-width:max-content}
+ :root[data-game-phase="anim2"] #talkRow,:root[data-game-phase="openingShow"] #talkRow{display:none}
+ :root[data-game-phase="openingShow"] #panel.opPlayer #buttons button{min-width:0}
+ /* Interactive scenes never cover their targets or combat UI with dialogue. */
+ :root[data-game-layout="controls"] main{grid-template-columns:minmax(0,1fr) minmax(210px,31%);grid-template-rows:auto minmax(0,1fr);gap:0 6px}
+ :root[data-game-layout="controls"] main>figure{grid-column:1;max-width:calc((100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 39px)*1.77683)}
+ :root[data-game-layout="controls"] #panel{grid-column:2;align-self:stretch;width:100%;max-height:none;margin:0;padding:5px 4px;background:#062736;border-radius:6px;display:flex;flex-direction:column;justify-content:safe center}
+ :root[data-game-layout="controls"] #talkBody #speech{font-size:13px}
+ :root[data-game-layout="controls"] #buttons button{min-width:0;padding:5px 6px}
+ :root[data-game-layout="controls"] #panel.fight #buttons button{min-height:38px}
+ :root[data-game-layout="controls"] #panel.fight #buttons button.guard{min-height:65px}
+ :root[data-game-layout="controls"] #quest:not([hidden]){max-width:28%;right:5px;top:37px}
+ :root[data-game-layout="controls"] #panel{padding-top:25px}
+ #gallery,#mapDialog,#journal,#installDialog{max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 12px);overflow:auto}
+}
+@media (orientation:landscape) and (max-height:550px) and (max-width:740px){
+ header h1{display:none}
+ header nav button{padding-inline:6px}
+}
+@media (orientation:landscape) and (max-height:550px){
+ :root[data-game-layout="controls"] #panel{justify-content:flex-start}
+ :root[data-game-layout="controls"] #panel #buttons{flex-shrink:0}
+ :root[data-game-layout="controls"] #panel #talkRow{flex-shrink:0}
+}

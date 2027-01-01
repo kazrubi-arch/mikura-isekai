@@ -2,6 +2,12 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#052836"><title>異世界みくら冒険記 ｜ 第０章 いつもの御蔵 ｜ 第１章 水鏡の声</title>
 <link rel="stylesheet" href="css/game.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="assets/icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="みくら冒険記">
 <style>
 #fullscreenBtn{display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;border-color:#d5bc7a;color:#ffe4a3}
 #fullscreenBtn[aria-pressed="true"]{background:#745c29;color:#fff4cd}
@@ -13,9 +19,11 @@
  :root:fullscreen main,:root.game-expanded main{width:min(97vw,calc((100dvh - 290px)*1.777));max-width:none}
 }
 @media(max-width:580px){header nav{gap:5px}header nav button{padding-inline:9px}:root.game-expanded main{width:98vw;margin:4px auto}}
-</style></head>
+</style>
+<link rel="stylesheet" href="css/mobile.css?v=1">
+</head>
 <body><main>
-<header><h1>異世界みくら冒険記</h1><span id=chapter>第０章</span><nav><button id=sound>音を入れる</button><button id=mapBtn disabled>地図</button><button id=book disabled>旅の手帳</button><button id=albumBtn disabled>仲間図鑑</button><button id="fullscreenBtn" type="button" aria-pressed="false" title="ゲームを全画面で表示"><span class="fs-icon" aria-hidden="true">⛶</span><span id="fullscreenLabel">全画面</span></button></nav></header>
+<header><h1>異世界みくら冒険記</h1><span id=chapter>第０章</span><nav><button id=sound>音を入れる</button><button id=mapBtn disabled>地図</button><button id=book disabled>旅の手帳</button><button id=albumBtn disabled>仲間図鑑</button><button id="fullscreenBtn" type="button" aria-pressed="false" title="ゲームを全画面で表示"><span class="fs-icon" aria-hidden="true">⛶</span><span id="fullscreenLabel">全画面</span></button><button id="installBtn" type="button" hidden>アプリにする</button></nav></header>
 <div id=clockLine hidden></div><div id=quest hidden></div><figure><canvas width=1672 height=941 aria-label="冒険の画面。下のボタンでも操作できます。"></canvas><video id=openingFilm src="assets/video/video-28.mp4" playsinline webkit-playsinline preload="metadata" hidden aria-label="天翔ける御蔵　タップで一時停止・再開"></video><button type=button hidden id=skySwitch>背景を動かす</button><div id=status></div></figure>
 <section id=panel><div id=talkRow><canvas id=talkPortrait width=256 height=256 hidden></canvas><div id=talkBody><div id=speaker></div><div id=speech aria-live=polite>御蔵の景色を読み込んでいます…</div></div></div>
 <div id=namebox hidden><label for=nm>主人公の名前</label><input id=nm maxlength=10 placeholder="おまかせでもOK" autocomplete=off></div>
@@ -26,11 +34,19 @@
 <div id=pages><strong id=subject></strong><p id=log></p></div>
 <button id=pace hidden></button><details id=credits><summary>冒険地図の出典</summary>前作『薬師堂の扉』の地形データを再加工。国土地理院「地理院タイル」（標準地図・年代別の写真・全国最新写真）を加工して作成。施設の位置は前作の公開住所と © OpenStreetMap contributors に基づきます。<br><a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>　<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>　<a href="https://kazrubi-arch.github.io/mochi/yakushido/" target="_blank" rel="noopener">前作</a><br>光の道、建物の姿、物語は創作です。実際の道案内には使えません。</details><p id=access></p><div class=buttons><button id=close class=hot>冒険に戻る</button><button id=menu>表紙へ</button></div></dialog>
 
+<dialog id="installDialog" aria-labelledby="installTitle">
+ <div class="galhead"><b id="installTitle">ホーム画面に追加</b><button id="installClose" type="button">閉じる ×</button></div>
+ <img src="assets/icons/icon-192.png" width="76" height="76" alt="みくら冒険記のアイコン">
+ <p id="installHelp"></p>
+ <p class="note">ホーム画面から起動すると、ブラウザのバーがなくなり、縦・横画面で遊べます。初回や未読込の場面では通信が必要です。</p>
+ <p class="note">端末によってはブラウザのセーブデータがアプリに引き継がれない場合があります。</p>
+ <button id="installNative" type="button" class="hot" hidden>ホーム画面に追加</button>
+</dialog>
 <audio id=chorus loop preload=none src="assets/audio/audio-29.mp3"></audio>
 <script src="chapters/chapter0.js"></script>
 <script src="chapters/chapter1.js"></script>
 <script src="chapters/chapter2.js"></script>
-<script src="js/game.js"></script>
+<script src="js/game.js?v=audio2"></script>
 <script>
 (()=>{
  const root=document.documentElement, button=document.getElementById('fullscreenBtn'), label=document.getElementById('fullscreenLabel');
@@ -60,4 +76,5 @@
  });
  sync();
 })();
-</script></body></html>
+</script>
+<script src="js/pwa.js?v=1"></script></body></html>

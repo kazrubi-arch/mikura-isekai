@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "異世界みくら冒険記",
+  "short_name": "みくら冒険記",
+  "description": "御蔵の仲間たちと水鏡の世界を冒険しよう。",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#042331",
+  "theme_color": "#052836",
+  "icons": [
+    {"src":"assets/icons/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"assets/icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"assets/icons/icon-maskable.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ]
+}
