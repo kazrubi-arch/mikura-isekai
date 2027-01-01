@@ -34,8 +34,8 @@
  #note{font-size:10px;line-height:1.25;margin-top:3px}
  #note:empty{display:none}
  /* Cinematic cuts keep the picture as large as possible; controls are compact. */
- :root[data-game-phase="anim2"] #panel,:root[data-game-phase="openingShow"] #panel{max-width:max-content}
- :root[data-game-phase="anim2"] #talkRow,:root[data-game-phase="openingShow"] #talkRow{display:none}
+ :root[data-game-phase="ch34Cinema"] #panel,:root[data-game-phase="anim2"] #panel,:root[data-game-phase="openingShow"] #panel{max-width:max-content}
+ :root[data-game-phase="ch34Cinema"] #talkRow,:root[data-game-phase="anim2"] #talkRow,:root[data-game-phase="openingShow"] #talkRow{display:none}
  :root[data-game-phase="openingShow"] #panel.opPlayer #buttons button{min-width:0}
  /* Interactive scenes never cover their targets or combat UI with dialogue. */
  :root[data-game-layout="controls"] main{grid-template-columns:minmax(0,1fr) minmax(210px,31%);grid-template-rows:auto minmax(0,1fr);gap:0 6px}

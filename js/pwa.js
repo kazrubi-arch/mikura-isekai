@@ -27,7 +27,7 @@
   // Reflow only the UI. Never touch the script's dialogue, game state or saved data.
   const panel=$('panel'), updateLayout=()=>{
     const mode=typeof phase==='string'?phase:'loading';
-    const side=['duel','look0','paste0','drum','pick','mark','sign','chooseOne','map0','upgrade','travelMap','travel2'].includes(mode)||panel.classList.contains('fight')||panel.classList.contains('index5')||panel.classList.contains('musicRoom')||!$('namebox').hidden||$('buttons').children.length>4;
+    const side=['duel','look0','paste0','drum','pick','mark','sign','chooseOne','map0','upgrade','travelMap','travel2','ch34'].includes(mode)||panel.classList.contains('fight')||panel.classList.contains('index5')||panel.classList.contains('musicRoom')||!$('namebox').hidden||$('buttons').children.length>4;
     root.dataset.gameLayout=side?'controls':'cinema';
     root.dataset.gamePhase=mode;
   };

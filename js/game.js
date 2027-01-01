@@ -961,7 +961,7 @@ function routeScene(){
  }
 }
 
-const key='mikura.festival.story.2', sound=$('chorus')
+const key='mikura.festival.story.2'+(new URLSearchParams(location.search).get('preview')==='34'?'.preview34':''), sound=$('chorus')
 let audioCtx=null, saved=null, inStory=false, growth={},who=-1,placed=0,beats=0,saveOK=true
 try{saved=JSON.parse(localStorage.getItem(key))}catch{saveOK=false}
 const goalNames=['片柳小学校','東の水路','谷の湧き水','薬師堂へ','会長と話す','水たまりの謎','金色のカエル','第０章クリア']
