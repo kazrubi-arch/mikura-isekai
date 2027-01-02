@@ -3009,6 +3009,7 @@ fineArt["05-morph-04"]=new Image();fineArt["05-morph-04"].src="assets/images/ch2
 fineArt["05-slime-01"]=new Image();fineArt["05-slime-01"].src="assets/images/ch2-05-slime-01.webp";art.push(fineArt["05-slime-01"]);
 fineArt["05-slime-02"]=new Image();fineArt["05-slime-02"].src="assets/images/ch2-05-slime-02.webp";art.push(fineArt["05-slime-02"]);
 fineArt["05-slime-04"]=new Image();fineArt["05-slime-04"].src="assets/images/ch2-05-slime-04.webp";art.push(fineArt["05-slime-04"]);
+for(const k of ["05-relief-hina","05-happy-hina","05-relief-sora","05-happy-sora"]){const im=fineArt[k]=new Image();im.src="assets/images/ch2-"+k+".webp";art.push(im)}
 fineArt["06-bubbles-01"]=new Image();fineArt["06-bubbles-01"].src="assets/images/ch2-06-bubbles-01.webp";art.push(fineArt["06-bubbles-01"]);
 fineArt["06-bubbles-02"]=new Image();fineArt["06-bubbles-02"].src="assets/images/ch2-06-bubbles-02.webp";art.push(fineArt["06-bubbles-02"]);
 fineArt["06-bubbles-03"]=new Image();fineArt["06-bubbles-03"].src="assets/images/ch2-06-bubbles-03.webp";art.push(fineArt["06-bubbles-03"]);
@@ -3173,7 +3174,7 @@ portrait=function(l){
  if(chapter!==2)return oldPortrait2(l);
  if(l.form==='human'||l.form==='frog'){let cv=$('talkPortrait'),d=cv.getContext('2d');cv.hidden=false;cv.className='heroFace';d.clearRect(0,0,cv.width,cv.height);square(d,people,row?443:119,row?65:85,256,256,0,0,cv.width);return}
  if(storyStage==='ground'&&l.role==='G'){let cv=$('talkPortrait'),d=cv.getContext('2d'),im=fineArt['16-ground-01'];if(im?.complete&&im.width){cv.hidden=false;cv.className='';d.clearRect(0,0,cv.width,cv.width);square(d,im,im.width*.385,im.height*.25,im.height*.27,im.height*.27,0,0,cv.width);return}}
- let en=['ぷるりん','風切りトンボ','ドンヒゲ'].indexOf(l[0]);if(en>=0){let cv=$('talkPortrait'),d=cv.getContext('2d');cv.hidden=false;cv.className='';d.clearRect(0,0,cv.width,cv.height);let [x,y,w,h]=encounters[en].art;square(d,ch2Foes,x,y,w,h,0,0,cv.width);return}
+ let en=['ぷるりん','風切りトンボ','ドンヒゲ'].indexOf(l[0]);if(en>=0){let cv=$('talkPortrait'),d=cv.getContext('2d');cv.hidden=false;cv.className='';d.clearRect(0,0,cv.width,cv.height);if(en===0&&storyStage==='winA'){const im=fineArt[lineNo<4?pair('05-relief-hina','05-relief-sora'):pair('05-happy-hina','05-happy-sora')];if(im?.complete&&im.width){square(d,im,im.width*.64,im.height*.20,im.height*.48,im.height*.48,0,0,cv.width);return}}let [x,y,w,h]=encounters[en].art;square(d,ch2Foes,x,y,w,h,0,0,cv.width);return}
  oldPortrait2(l)
 };
 function drawTile2(im,i){let sw=im.width/2,sh=im.height/2;drawFill(g,im,(i%2)*sw,Math.floor(i/2)*sh,sw,sh,0,0,W,H)}
@@ -3311,7 +3312,7 @@ function fineCut(){
  case 'winA':
   if(scene==='bubbleRide')return pair('06-bubbles-01','06-bubbles-02');
   if(scene==='morphBack')return lineNo===6?pair('05-morph-01','05-morph-02'):pair('05-morph-03','05-morph-04');
-  return lineNo<6?'05-slime-04':pair('05-morph-03','05-morph-04');
+  return lineNo<4?pair('05-relief-hina','05-relief-sora'):lineNo<6?pair('05-happy-hina','05-happy-sora'):pair('05-morph-03','05-morph-04');
  case 'news':return scene==='news2'?pair('07-comms-03','07-sora-fix-source'):lineNo<2?pair('06-bubbles-03','06-bubbles-04'):calm;
  case 'enemy2':return lineNo===lines.length-1?'08-castle-source':'';
  case 'dragon':
@@ -3381,7 +3382,7 @@ function fineDust(type){
 function renderFineBattle(){
  const f=fight;if(!f)return;
  const a=f.state==='attack',q=clamp(f.age/(f.length||1),0,1),win=f.state==='won';
- let key=f.index===0?'05-slime-04':f.index===1?win?pair('09-rescue-03','09-rescue-04'):a&&f.attack==='help'?'09-dragon-04':pair('09-rescue-01','09-rescue-02'):win?pair('12-admin-hina-04','12-admin-sora-04'):pair('river-continuity-hina:2','river-continuity-sora:2');
+ let key=f.index===0?win?pair('05-happy-hina','05-happy-sora'):'05-slime-04':f.index===1?win?pair('09-rescue-03','09-rescue-04'):a&&f.attack==='help'?'09-dragon-04':pair('09-rescue-01','09-rescue-02'):win?pair('12-admin-hina-04','12-admin-sora-04'):pair('river-continuity-hina:2','river-continuity-sora:2');
  g.save();let recoil=f.state==='incoming'&&f.rush?Math.sin(q*Math.PI)*9:f.flash>0?Math.sin(f.flash*70)*6:0;g.translate(recoil,0);
  finePaint(key,.008+Math.sin(t*.7)*.005);g.restore();
  const x=f.index===1?820:f.index===2?1410:1250,y=f.index===1?565:f.index===2?755:420;
@@ -3776,7 +3777,7 @@ function earlyBattle2(){
   ripple(foeX,foeY,270);ch2Foe(2,foeX,foeY+bob,470,true);tinyMinamo(770,855,158);
  }else{
   const lean=incoming&&f.rush&&!reduced?-dir*Math.sin(q*Math.PI)*65:0;
-  ch2Foe(i,foeX+lean,foeY+bob,i===0?375:360,true);tinyMinamo(190,845,160)
+  ch2Foe(i,foeX+lean,foeY+bob,i===0?375:360,i===0?win:true);tinyMinamo(190,845,160)
  }
  let strength=win?Math.max(0,1-f.age/.85):Math.max(.32,f.life/f.spec.hp);
  const recoil=attack&&f.did&&!reduced?Math.sin(q*14)*16*(1-q):0;
