@@ -333,6 +333,7 @@ function starTurn(v){
  g.fillStyle=core;g.fillRect(0,0,W,H)
  g.restore()
 }
+function readyPlunge(){return plungeContinuity.complete&&plungeContinuity.naturalWidth?plungeContinuity:plunge}
 function diveArt(){
  const v=age0,m=reduced?0:v
  g.save()
@@ -344,14 +345,14 @@ function diveArt(){
   }
   glow(721,451,332*v,'#ffdc50');spark(721,451,116*beat0(v,.66,1.26))
  }else if(v<4.75){
-  keyArt(plunge,row);for(let [x,y] of [[84,840],[142,780],[220,720]])festivalFoot(x,y,.78,.28)
+  keyArt(readyPlunge(),row);for(let [x,y] of [[84,840],[142,780],[220,720]])festivalFoot(x,y,.78,.28)
   drops0(1037,800,v-1.3,1.16);drops0(1037,804,v-2.42,1.55)
   let z=beat0(v,1.6,2.9)
   glow(row?856:902,503,133*z,'#4ffeff');spark(row?856:902,503,z*47)
   tide0(v)
   if(v>3.89)bubbles0(m)
  }else if(v<7.7){
-  keyArt(plunge,row+2)
+  keyArt(readyPlunge(),row+2)
   let p=beat0(v,4.86,6.18),x=1044+242*p,y=704-343*p
   glow(x,y,195,'#ffc43a99');spark(x,y,60)
   ;[[1124,329],[1289,213],[1434,276],[1494,429]].forEach(([X,Y],i)=>{
@@ -1965,7 +1966,7 @@ function portrait(l){
  const cv=$('talkPortrait'),d=cv.getContext('2d'),role=l.role
  cv.hidden=false;cv.className=role==='H'?'heroFace':role==='M'||role==='?'?'minamoFace':''
  d.clearRect(0,0,cv.width,cv.height)
- if(role==='H'){if(!chapter&&['school','trail','team','east','eastDone','drumTalk','drumDone','valley','valleyDone','watch','chair','marked','last','still','clock','puddle','gold','pull'].includes(storyStage))square(d,schoolArt,row?520:231,row?212:183,300,300,0,0,cv.width);else square(d,people,row?443:119,row?65:85,256,256,0,0,cv.width);return}
+ if(role==='H'){if(!chapter&&['school','trail','team','east','eastDone','drumTalk','drumDone','valley','valleyDone','watch','chair','marked','last','still','clock','puddle','gold','pull','dive'].includes(storyStage)&&!(storyStage==='dive'&&lineNo>=4))square(d,schoolArt,row?520:231,row?212:183,300,300,0,0,cv.width);else square(d,people,row?443:119,row?65:85,256,256,0,0,cv.width);return}
  if(role==='M'||role==='?'){drawHead(d,12,true,0,0,cv.width);return}
  if(role==='C'||role==='CT'){drawHead(d,13,role==='CT',0,0,cv.width);return}
  if(/^[VAB]\d+$/.test(role||'')){let i=+role.slice(1);drawHead(d,i,role[0]==='A'||role[0]==='B'&&!!(growth.awoken&1<<i),0,0,cv.width);return}
@@ -2335,7 +2336,7 @@ onePic=function(){
  }
  if(scene==='bigBrother'){atlasBG(revArt1,1);return}
  if(scene==='callPR'||scene==='awakenCard'&&who===6){atlasBG(revArt1,2);return}
- if(scene==='fieldTeam'){if(storyStage==='field3'||storyStage==='win3'&&lineNo<=9){fieldBG(2,false);if(phase==='talk'){const i=lines[lineNo]?.role==='B10'?10:9;g.save();box(58,150,320,330,'#092d41d9',20,'#f5d987');drawHead(g,i,true,93,162,250);battleText(ordinary[i],218,456,32,'#ffe6a8');g.restore()}return}atlasBG(revArt2,3);return}
+ if(scene==='fieldTeam'){if(storyStage==='field3'||storyStage==='win3'&&lineNo<=10){if(!finePaint('field-closed'))fieldBG(2,false);if(phase==='talk'){const i=lines[lineNo]?.role==='B10'?10:9;g.save();box(58,150,320,330,'#092d41d9',20,'#f5d987');drawHead(g,i,true,93,162,250);battleText(ordinary[i],218,456,32,'#ffe6a8');g.restore()}return}if(!finePaint('field-awake'))atlasBG(revArt2,3);return}
  if(scene==='gateOpen'){
   let i=+storyStage.slice(-1)-1;fieldBG(i,true)
   // Stream of light and moving ripples indicate the gate's release.
@@ -2372,6 +2373,7 @@ const shrineScene=new Image();shrineScene.src="assets/images/shrineScene.webp";a
 const shrinePeople=new Image();shrinePeople.src="assets/images/shrinePeople.webp";art.push(shrinePeople);
 const greenValley=new Image();greenValley.src="assets/images/greenValley.webp";art.push(greenValley);
 const relic=new Image();relic.src="assets/images/relic.webp";art.push(relic);
+const plungeContinuity=new Image();plungeContinuity.src='assets/images/plunge-continuity.webp';art.push(plungeContinuity);
 const vortexScene=new Image();vortexScene.src="assets/images/vortexScene.webp";art.push(vortexScene);
 const taikoEncoded="assets/audio/taikoEncoded.mp3";
 const transformEncoded="assets/audio/transformEncoded.mp3";
@@ -2437,7 +2439,7 @@ function fieldPair(i,clear=true){
 function mirrorInset(im,index,field){
  if(field>=0)fieldPair(field,field===0);else bothFrogs(true);
  let x=825,y=94,w=765,h=575;box(x-9,y-9,w+18,h+18,'#063b55cc',22,'#95ebee');
- g.save();g.beginPath();g.roundRect(x,y,w,h,15);g.clip();atlas(g,im,index,x,y,w,h);g.restore();
+ g.save();g.beginPath();g.roundRect(x,y,w,h,15);g.clip();if(index===-1){if(im?.complete&&im.width)drawFill(g,im,0,0,im.width,im.height,x,y,w,h);else atlas(g,revArt1,1,x,y,w,h);}else atlas(g,im,index,x,y,w,h);g.restore();
  if(!reduced){oval(x+w/2,y+h+8,w*.42,23,null,'#64f4e988',4)}
 }
 onePic=function(){
@@ -2447,7 +2449,7 @@ onePic=function(){
  if(scene==='callPR'||(scene==='awakenCard'&&who===6&&storyStage==='pr')){mirrorInset(revArt1,2,0);return}
  if(scene==='bigBrother'&&['culture','field2','win2'].includes(storyStage)){
   if(storyStage==='culture'&&!(growth.awoken&1<<11)){fieldPair(0,true);let im=fineArt['culture-before'];let x=825,y=94,w=765,h=575;box(x-9,y-9,w+18,h+18,'#063b55cc',22,'#95ebee');g.save();g.beginPath();g.roundRect(x,y,w,h,15);g.clip();if(im?.width)drawFill(g,im,0,0,im.width,im.height,x,y,w,h);g.restore();return}
-  mirrorInset(revArt1,1,storyStage==='culture'?0:1);return
+  mirrorInset(fineArt['culture-awake'], -1,storyStage==='culture'?0:1);return
  }
  if(scene==='vice0'||scene==='ice'){mirrorInset(revArt1,0,-1);return}
  return continuityPic()
@@ -2896,7 +2898,7 @@ tide0=function(v){
  d.fillStyle=grad;d.fillRect(-1,-1,2,2);d.restore();
  // Canvas destination-in affects only the drawn rectangle; remove any pixels beyond its extent.
  d.save();d.globalCompositeOperation='destination-in';d.fillStyle='black';d.beginPath();d.ellipse(x,y,1550*a,1070*a,0,0,TAU);d.fill();d.restore();
- g.save();g.globalAlpha=Math.min(1,a*3);g.drawImage(portalMask,0,0,W,H);g.restore()
+ g.save();g.globalAlpha=Math.min(.65,a*2);g.drawImage(portalMask,0,0,W,H);g.restore()
 };
 // Keep the previous frame during a cut, without modifying any source illustration.
 let portalPrevFrame=null,portalLastShot='',portalFadeStart=-100,portalFrameSeen=false,portalLastTime=-1;
@@ -2925,10 +2927,11 @@ function flowingParticles(){
 }
 render=function(){
  let shot=portalShot(),change=shot&&portalLastShot&&shot!==portalLastShot;
- if(change&&portalFrameSeen&&!reduced){
+ if(change&&portalFrameSeen&&!reduced&&phase!=='talk'){
   if(!portalPrevFrame)portalPrevFrame=portalCanvas();
   let d=portalPrevFrame.getContext('2d');d.clearRect(0,0,W,H);d.drawImage(c,0,0,W,H);portalFadeStart=t;
  }
+ if(phase==='talk')portalFadeStart=-100;
  if(!shot){portalFadeStart=-100;portalLastShot='';portalFrameSeen=false}
  originalPortalRender();
  if(shot){
@@ -2960,6 +2963,8 @@ trackData[32]="assets/audio/track-32.mp3";
 const CH2_STORY=24,CH2_BATTLE=26,CH2_END=29;
 const ch2FxData={"Bridge-Shield": "assets/audio/ch2-Bridge-Shield.mp3", "Bubble-Ride": "assets/audio/ch2-Bubble-Ride.mp3", "Mirror": "assets/audio/ch2-Mirror.mp3", "River-Purify": "assets/audio/ch2-River-Purify.mp3", "Shrine-Evening": "assets/audio/ch2-Shrine-Evening.mp3", "Sword": "assets/audio/ch2-Sword.mp3", "Transform": "assets/audio/ch2-Transform.mp3", "Water-Underwater": "assets/audio/ch2-Water-Underwater.mp3", "Wind": "assets/audio/ch2-Wind.mp3"};
 const fineArt={};
+for(const k of ['culture-awake','field-awake','field-closed']){fineArt[k]=new Image();fineArt[k].src='assets/images/ch2-'+k+'.webp';art.push(fineArt[k]);}
+
 fineArt["account-awake-sora"]=new Image();fineArt["account-awake-sora"].src="assets/images/ch2-account-awake-sora.png";art.push(fineArt["account-awake-sora"]);
 fineArt["account-awake-hina"]=new Image();fineArt["account-awake-hina"].src="assets/images/ch2-account-awake-hina.png";art.push(fineArt["account-awake-hina"]);
 fineArt["culture-before"]=new Image();fineArt["culture-before"].src="assets/images/ch2-culture-before.png";art.push(fineArt["culture-before"]);
@@ -3302,8 +3307,8 @@ function fineCut(){
   return pair('04-meeting-hina-03','05-slime-01');
  case 'winA':
   if(scene==='bubbleRide')return pair('06-bubbles-01','06-bubbles-02');
-  if(scene==='morphBack')return pair('05-morph-03','05-morph-04');
-  return lineNo<3?'05-slime-04':pair('05-morph-03','05-morph-04');
+  if(scene==='morphBack')return lineNo===6?pair('05-morph-01','05-morph-02'):pair('05-morph-03','05-morph-04');
+  return lineNo<6?'05-slime-04':pair('05-morph-03','05-morph-04');
  case 'news':return scene==='news2'?pair('07-comms-03','07-sora-fix-source'):lineNo<2?pair('06-bubbles-03','06-bubbles-04'):calm;
  case 'enemy2':return lineNo===lines.length-1?'08-castle-source':'';
  case 'dragon':
@@ -3573,7 +3578,7 @@ render=function(){
  if(chapter===2&&phase==='talk'&&storyStage==='bridge'&&scene==='bridgeMagic'&&t-fineStarted>=.5)shieldBarrier();
  if(phase==='talk'&&((chapter===2&&storyStage==='bridge'&&['bridgeMagic','accountAwaken'].includes(scene))||(chapter===1&&storyStage==='culture'&&scene==='cultureAwaken'))){
   if(scene==='cultureAwaken'){
-   mirrorInset(revArt1,1,0);
+   mirrorInset(fineArt['culture-awake'],-1,0);
    if(!reduced&&t-officeStart<1.45){let im=fineArt['culture-before'];g.save();g.globalAlpha=1-beat0((t-officeStart)/2.4,.25,.60);g.beginPath();g.roundRect(825,94,765,575,15);g.clip();drawFill(g,im,0,0,im.width,im.height,825,94,765,575);g.restore()}
   }
   let age=t-officeStart, id=scene==='cultureAwaken'?11:scene==='accountAwaken'?7:8;

@@ -174,7 +174,7 @@ function routeLife34(){
 }
 function composedCut(id,tile,zoom=1,offset=0){
  const im=cutImage(id);if(!ready(im))return false;
- if(id.startsWith('full:')){imageWhole(im);return true}
+ if(id.startsWith('full:')||id==='04rin-comfort-$'){imageWhole(im);return true}
  const sx=2*Math.floor(im.width/4),sy=2*Math.floor(im.height/4),w=sx-8,h=sy-8;
  if(id==='03shiro2'&&tile===3&&row){zoom=Math.max(zoom,1.26);offset=W*.13}
  const dw=W*zoom,dh=H*zoom;
@@ -350,42 +350,74 @@ const fights={
  lantern:{name:'ちょうちん王',hp:135,ally:'ハネのそよ風',color:'#ffcc70',art:4},
  lion:{name:'祭り獅子の霧',hp:132,ally:'精霊隊の連携',color:'#ffa9ff',art:5}
 };
-function fightStart(){
+// Real-time attacks in the chapter 3/4 story encounters. The chapter 1/2
+// and chapter 5–final combat engines are independent and are not changed.
+const attackNames34=['狐火','突進','衝撃波'];
+function fightStart(easy=false){
  let f=fights[node.kind];if(!f)throw Error(node.kind);
- game={kind:'battle',f,hp:Math.max(100,stats().max),max:Math.max(100,stats().max),enemy:f.hp,turn:0,charge:0,pos:0,guard:false,done:false,waiting:false,log:'',attempt:0};
+ const max=Math.max(100,stats().max);
+ game={kind:'battle',f,hp:max,max,enemy:f.hp,turn:0,charge:0,pos:0,guard:false,done:false,waiting:false,log:'',attempt:0,remaining:3.6,easy:easy===true,cool:0,open:0,heals:2,usedAlly:false,attackCount:0,moveSafe:0};
  setGoal(f.name+'　｜　黒い魔法を払おう');battlePanel();
 }
 function battlePanel(){
- const b=game, f=b.f;
- let acts=[[f.thread?'黒い糸を斬る':'剣で攻撃',()=>action('sword'),'hot'],['防御',()=>action('guard'),'alt'],[f.ally,()=>action('ally'),'aid']];
+ const b=game,f=b.f;
+ let acts=[[f.thread?'黒い糸を斬る':'剣で攻撃',()=>action('sword'),'hot'],['防御',()=>action('guard'),'alt'],[f.ally+(b.charge<3?'（'+b.charge+'/3）':''),()=>action('ally'),'aid']];
  if(f.front)acts=[['防御',()=>action('guard'),'hot'],['攻撃の様子を見る',()=>action('scout'),'alt'],['氷の盾',()=>action('ally'),'aid']];
  if(f.ring)acts.splice(1,0,['回り込む',()=>action('move'),'hot']);
- if(b.hp<b.max*.45)acts.push(['回復',()=>action('heal'),'alt']);
- const guide=f.thread?'カラスには攻撃しないよ。雷と漆黒の力で糸を止めて、剣で糸を斬ろう。':f.ring?'背後の黒い呪印を狙おう。':f.front?'防御し、シロネの攻撃を３回見極めよう。':'敵の溜め攻撃は防御、仲間の援護で隙を作ろう。';
- panel('戦闘ガイド｜'+f.name,b.log||guide,acts,'体力 '+b.hp+' / '+b.max+'　｜　'+(f.front?'見極め '+Math.min(3,b.turn)+'/3':'黒い魔力 '+b.enemy+' / '+f.hp)+'　｜　'+(b.turn%3===2?'次は強い攻撃！':'連携 '+b.charge+'/3'));
+ if(b.hp<b.max*.65&&b.heals>0)acts.push(['回復（残り'+b.heals+'）',()=>action('heal'),'alt']);
+ const guide=f.thread?'カラスではなく黒い糸を狙おう。':f.ring?'背後の黒い呪印だけが弱点。':f.front?'敵の攻撃を防いで３回見極めよう。':'予兆に合わせて防御し、連携を３つためよう。';
+ panel('戦闘ガイド｜'+f.name,b.log||guide,acts,'体力 '+b.hp+' / '+b.max+'　｜　'+(f.front?'見極め '+Math.min(3,b.turn)+'/3':'黒い魔力 '+b.enemy+' / '+f.hp)+'　｜　'+(b.guard?'盾を構えた':f.front?'次の攻撃に備えよう':'連携 '+b.charge+'/3'));
+}
+function finishBattle34(b){
+ if(b.waiting||b.done)return;b.waiting=true;b.winDelay=b.f.front?1.15:.65;
+}
+function loseBattle34(b){
+ b.done=true;b.waiting=false;b.guard=false;
+ panel('再挑戦','体力を戻してもう一度。',[['再挑戦',()=>fightStart(false),'hot'],['やさしく再挑戦',()=>fightStart(true),'aid']]);
 }
 function action(type){
- const b=game;if(!b||b.done||b.waiting||b.inAction)return;b.inAction=true;setTimeout(()=>{if(game===b)b.inAction=false},1250);let dmg=0,hit=0,shield=false;b.log='';b.turn++;
- if(b.f.front){
-  const attack=['狐火','突進','衝撃波'][(b.turn-1)%3];b.log=type==='scout'?attack+'の動きが見えた！　氷の盾が守ってくれた。':type==='ally'?'氷の盾が'+attack+'を防いだ！':'防御！　'+attack+'を見極めた！';
-  b.enemy=Math.max(0,b.f.hp-b.turn*25);b.attackAt=t;b.attackKind=(b.turn-1)%3;b.attackGuard=true;b.attackHit=0;b.attackResult='氷の盾で防いだ！';b.attackSound=0;fx={at:t,color:'#aceaff',type:'guard',dmg:0};
-  sound34('Bridge-Shield',.3);
-  if(b.turn>=3){b.waiting=true;battlePanel();setTimeout(()=>{if(game===b)advance()},1150);return}
-  battlePanel();return;
+ const b=game;if(!b||b.done||b.waiting||b.cool>0)return;
+ if(type==='ally'&&!b.f.front&&b.charge<3){b.log='連携はまだ使えない。敵の攻撃を防御して３つためよう！';battlePanel();return}
+ if(type==='heal'&&b.heals<=0)return;
+ b.cool=b.easy?.45:.70;let dmg=0;b.log='';
+ if(type==='guard'||type==='scout'||(type==='ally'&&b.f.front)){
+  b.guard=true;b.log=b.f.front?'氷の盾を構えた。敵の攻撃を見極めよう！':'盾を構えた。次の攻撃を防ぐ！';fx={at:t,color:'#aceaff',type:'guard',dmg:0};sound34('Bridge-Shield',.30);battlePanel();return;
  }
- const pow=Math.min(12,growth.power*2+Math.max(0,growth.level-4));
- if(type==='move'){b.moveFrom=b.pos;b.moveAt=t;b.pos=(b.pos+1)%4;b.log=['正面','右側へ移動','背後に回った！','左側へ移動'][b.pos];shield=true}
- if(type==='guard'){shield=true;b.charge=Math.min(3,b.charge+1);b.log='防御成功！　連携ゲージが上昇'}
- if(type==='heal'){b.hp=Math.min(b.max,b.hp+Math.round(b.max*.5));shield=true;b.log='体力を回復した'}
- if(type==='ally'){const strong=b.charge>0||b.turn===1;dmg=b.f.ring?(b.pos===2?42:0):strong?36+pow:18+pow;shield=strong;b.charge=Math.max(0,b.charge-1);b.log=b.f.ally+'！'+(b.f.ring&&b.pos!==2?'　呪印にはまだ届かない！':strong?'':'　防御で連携をためよう')}
- if(type==='sword'){dmg=24+pow+(b.charge===3?23:0);if(b.charge===3)b.charge=0;else b.charge=Math.min(3,b.charge+1);if(b.f.ring&&b.pos!==2){dmg=0;b.log='正面や横からは呪印に届かない！'}else if(b.f.front){dmg=17;b.log='シロネの守りは固い！'}else b.log=(b.f.thread?'黒い糸を斬った！　':'剣撃！　')+dmg}
- b.enemy=Math.max(0,b.enemy-dmg);fx={at:t,color:type==='ally'?b.f.color:'#7ceaff',type,dmg};if(type==='sword')sound34('Sword',.38);else if(type==='guard')sound34('Bridge-Shield',.3);else if(type==='ally')sound34('Transform',.32);
- if(b.enemy<=0){b.waiting=true;setTimeout(()=>{if(game===b)victory(b.f.front?'正面の守りを見極めた！':b.f.thread?'黒い糸が切れた！　カラスと手紙は無事だ。':b.f.ring?'呪印の守りが弱くなった！':node.kind==='lion'?'隙ができた！　今だ！':'黒い魔法を払った！')},600);return}
- hit=shield?0:(b.turn%3===0?28:14);b.hp=Math.max(0,b.hp-hit);
- if(b.f.ring||chapter===4){b.attackAt=t+.22;b.attackKind=(b.turn-1)%3;b.attackGuard=shield;b.attackHit=hit;b.attackResult=b.f.ring?(hit?'−'+hit:type==='move'?'回避成功！':type==='ally'?'援護で防いだ！':'防御成功！'):'';b.attackMiss=b.f.ring&&type==='move';b.attackSound=0;}
- if(hit)b.log+=(b.f.thread?'　黒い糸の反撃 −':'　反撃 −')+hit;else if(b.f.ring&&type==='move')b.log+='　回避成功！ ダメージなし';else if(b.f.ring&&type!=='guard')b.log+='　反撃を防いだ！';
- if(b.hp===0){b.done=true;panel('再挑戦','体力を戻してもう一度。',[['再挑戦',fightStart,'hot'],['やさしく再挑戦',()=>{fightStart();game.max*=2;game.hp=game.max;battlePanel()},'aid']]);return}
+ if(type==='move'){
+  b.moveFrom=b.pos;b.moveAt=t;b.pos=(b.pos+1)%4;b.moveSafe=b.easy?1.65:1.0;
+  b.log=['正面','右側へ移動','背後に回った！','左側へ移動'][b.pos];b.guard=false;
+ }
+ if(type==='heal'){b.heals--;b.hp=Math.min(b.max,b.hp+Math.round(b.max*.42));b.log='体力を回復した';b.guard=false;}
+ const pow=Math.min(12,(growth.power||0)*2+Math.max(0,(growth.level||4)-4));
+ if(type==='sword'){
+  b.guard=false;
+  dmg=b.f.ring?(b.pos===2?23+pow:0):node.kind==='lion'?(b.open>0?22+pow:7):b.open>0?25+pow:12+Math.floor(pow/2);
+  b.log=b.f.ring&&b.pos!==2?'正面や横からは呪印に届かない！':(b.f.thread?'黒い糸を斬った！　':'剣撃！　')+dmg;
+ }
+ if(type==='ally'){
+  if(b.f.ring&&b.pos!==2){b.log='まず背後の呪印に回り込もう！';battlePanel();return}
+  b.charge=0;b.usedAlly=true;b.guard=false;dmg=44+pow;b.open=2.8;b.log=b.f.ally+'！　'+dmg;
+ }
+ b.enemy=Math.max(node.kind==='lion'&&!b.usedAlly?1:0,b.enemy-dmg);
+ if(node.kind==='lion'&&!b.usedAlly&&b.enemy===1)b.log+='　最後は精霊隊の連携で！';
+ fx={at:t,color:type==='ally'?b.f.color:'#7ceaff',type,dmg};
+ if(type==='sword')sound34('Sword',.38);else if(type==='ally')sound34('Transform',.32);
+ if(b.enemy<=0){finishBattle34(b);return}
  battlePanel();
+}
+function tickBattle34(dt){
+ const b=game;if(b.done)return;
+ if(b.waiting){b.winDelay-=dt;if(b.winDelay<=0){if(b.f.front)advance();else victory(b.f.thread?'黒い糸が切れた！　カラスと手紙は無事だ。':b.f.ring?'呪印の守りが弱くなった！':node.kind==='lion'?'隙ができた！　今だ！':'黒い魔法を払った！')}return}
+ b.cool=Math.max(0,b.cool-dt);b.open=Math.max(0,b.open-dt);b.moveSafe=Math.max(0,b.moveSafe-dt);
+ b.remaining-=dt;if(b.remaining>0)return;
+ const k=b.attackCount++%3,attack=b.f.front||b.f.ring?attackNames34[k]:['黒い魔力弾','突進','衝撃波'][k];
+ const evaded=b.moveSafe>0,guarded=b.guard,protectedHit=guarded||evaded;
+ const damage=protectedHit?0:Math.max(1,Math.round((k===2?30:19)*(b.easy?.55:1)));
+ b.hp=Math.max(0,b.hp-damage);b.attackAt=t;b.attackKind=k;b.attackGuard=protectedHit;b.attackHit=damage;b.attackMiss=evaded;b.attackSound=0;
+ b.attackResult=damage?'−'+damage:evaded?'回避成功！':'防御成功！';b.log=attack+'！　'+b.attackResult;
+ if(guarded){b.charge=Math.min(3,b.charge+1);b.open=b.easy?3.6:2.4;if(b.f.front){b.turn++;b.enemy=Math.max(0,b.f.hp-b.turn*25);b.log+='　見極め '+b.turn+'/3';if(b.turn>=3)finishBattle34(b)}else b.log+='　連携 '+b.charge+'/3'}
+ b.guard=false;b.remaining=b.easy?5.2:3.65;
+ if(b.hp===0){loseBattle34(b);return}battlePanel();
 }
 function cloudStart(){
  game={kind:'cloudBeat',score:0,miss:0,epoch:t,period:1.65,assist:false,done:false};
@@ -641,7 +673,7 @@ function heroArc34(x,y,dx,dy,p,color){
  for(let i=0;i<18;i++){g.globalAlpha=(1-p)*.8;glow(-i*18,Math.sin(i*2)*70,9+i%3*4,color)}g.restore();
 }
 function battlePaint(){let b=game;if(chapter===4&&node.kind==='lion')drumChains34();shade(.22);board();let cx=1120,cy=760,px=405,py=850;const age=fx?t-fx.at:99;const strike=fx?.type==='sword'&&(!b.f.ring||fx.dmg>0)&&age<.65?Math.sin(Math.PI*age/.65):0;if(!b.f.ring&&!b.f.front){px+=strike*200;cy-=strike*25}
- if(b.f.front){cx=836;cy=515;px=836;py=887-strike*150;g.save();g.strokeStyle='#dcf4ff88';g.lineWidth=9;g.setLineDash([20,16]);g.beginPath();g.moveTo(836,540);g.lineTo(836,875);g.stroke();g.restore();if(age<.6&&fx?.type==='sword')glow(836,560,110,'#bfeeff')}
+ if(b.f.front){cx=836;cy=650;px=836;py=887-strike*150;g.save();g.strokeStyle='#dcf4ff88';g.lineWidth=9;g.setLineDash([20,16]);g.beginPath();g.moveTo(836,540);g.lineTo(836,875);g.stroke();g.restore();if(age<.6&&fx?.type==='sword')glow(836,560,110,'#bfeeff')}
  if(b.f.ring){
   cx=840;cy=675;
   // Ground-level waypoints on the schoolyard, placed away from the fox's silhouette.
@@ -658,7 +690,7 @@ function battlePaint(){let b=game;if(chapter===4&&node.kind==='lion')drumChains3
  if((b.f.front||b.f.ring||chapter===4)&&b.attackAt!=null&&b.attackKind===1&&!reduced){const q=clamp((t-b.attackAt-.2)/.8,0,1),lunge=Math.sin(q*Math.PI)*.30;cx+=(px-cx)*lunge;cy+=(py-cy)*lunge;}
  const heroH=b.f.ring?210+clamp((py-565)/300,0,1)*125:b.f.front?310:430;
  if(b.f.ring){g.save();g.fillStyle='rgba(26,20,36,.34)';g.beginPath();g.ellipse(px,py-3,heroH*.22,heroH*.052,0,0,TAU);g.fill();g.restore()}
- const lion=chapter===4&&node.kind==='lion',enemyH=b.f.ring?390:b.f.front?440:470,mistP=b.enemy/b.f.hp;
+ const lion=chapter===4&&node.kind==='lion',enemyH=b.f.ring?390:b.f.front?380:470,mistP=b.enemy/b.f.hp;
  if(lion)lionMist34(cx,cy,enemyH,mistP,false);
  drawEnemy(b.f.art,cx,cy,enemyH,b.f.ring&&b.pos===2?'back':b.f.ring||b.f.front?'front':'default');
  if(lion)lionMist34(cx,cy,enemyH,mistP,true);
@@ -666,13 +698,20 @@ function battlePaint(){let b=game;if(chapter===4&&node.kind==='lion')drumChains3
  const thrust=b.f.ring&&b.pos===2&&fx?.type==='sword'&&fx.dmg&&!reduced?Math.sin(Math.PI*clamp(age/.6,0,1))*.23:0;
  ch2Hero(px+(cx-px)*thrust,py+(cy-py)*thrust,heroH,fx&&t-fx.at<.45?1:0);
  if(b.f.ring){for(const [i,x,y] of [[0,840,910],[1,1450,773],[2,1265,595],[3,225,773]])battleText(['正面','右','背後','左'][i],x,y,32,i===b.pos?'#ffed98':'#fff5cf')}
- if(b.f.front||b.f.ring||chapter===4)shiroAttack34(b,cx,cy,px,py);
+ shiroAttack34(b,cx,cy,px,py);
  if(fx?.type==='guard'&&age<.7){g.save();g.strokeStyle='#bdedff';g.lineWidth=9;g.beginPath();g.ellipse(px,py-215,150+age*60,210+age*50,0,0,TAU);g.stroke();g.restore()}
  if(b.f.ring&&fx?.type==='sword'&&!fx.dmg&&age<.9)battleText('呪印に届かない！',clamp(px,260,W-260),Math.max(265,py-240),37,'#ffe7bf');
  if(fx?.dmg>0&&age<.8)battleText('−'+fx.dmg,b.f.thread?cx-160:cx,b.f.thread?cy-65-age*50:cy-440-age*50,58,'#fff4b0');
  if(b.f.ring&&b.pos===2&&!b.done){battleText('黒い呪印が見えた！',850,240,35,'#e6bdff')}
  if(chapter===4){drawPet(0,170,850,210);drawPet(1,340,915,180);drawPet(2,570,910,155);if(ready(monsters)){const [u,v,w,h]=marshEnemies[1].art;glow(270,540,90,'#ffeaa777');g.drawImage(monsters,u,v,w,h,205,465,130,130*h/w)}}else if(!b.f.ring&&!b.f.front){let ids=b.f.art==='thorn'?[0,1]:[3,2];for(let j=0;j<ids.length;j++)drawHead(g,ids[j],true,60+j*145,220,135)}
  hud(name,80,160,510,b.hp/b.max,'#72e5b3');hud(b.f.front?'守りの見極め':b.f.thread?'黒い糸の魔力':b.f.name+'・黒い魔力',1080,160,510,b.f.front?b.turn/3:b.enemy/b.f.hp,'#f381a1');
+ if(!b.done&&!b.waiting){
+  const k=b.attackCount%3, label=b.f.front||b.f.ring?attackNames34[k]:['黒い魔力弾','突進','衝撃波'][k], imminent=b.remaining<=1.5;
+  box(590,93,492,60,'#152138eb',15,imminent?'#ffd77a':'#9bb4cc');
+  battleText((imminent?'予兆！ ':'次の攻撃：')+label,836,133,34,imminent?'#ffe19a':'#e6e8f5');
+  box(655,157,362,12,'#20364c',6);box(655,157,Math.max(1,362*(1-clamp(b.remaining/(b.easy?5.2:3.65),0,1))),12,imminent?'#ffca6b':'#8cb9d5',6);
+  if(b.guard)battleText('盾を構えた',clamp(px,200,W-200),Math.max(265,py-heroH-25),30,'#b9f9ff');
+ }
  if(fx?.dmg>0&&age<.85){const q=age/.85,tx=b.f.thread?cx-150:b.f.ring?cx-30:cx,ty=b.f.thread?cy-80:b.f.ring?cy-245:cy-220;
   if(q<.58)heroArc34(px,py-heroH*.5,tx,ty,clamp(q/.58,0,1),fx.color);
   if(q>.22)magicalShock34(tx,ty,clamp((q-.22)/.78,0,1),fx.color,.72);
@@ -752,8 +791,8 @@ function cinemaPaint(){
 let prewarm34=-1;
 render=function(){if(chapter<3){document.documentElement.setAttribute('data-ch34','false');if(chapter===2&&storyStage==='together'&&prewarm34!==row){prewarm34=row;prefetchCuts(3,0)}return old.render();}g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.fillStyle='#08243a';g.fillRect(0,0,W,H);
  if(!node){imageWhole(asset(chapter===3?'island':'cavern'));shade(.22);battleText(titles[chapter]+'　完',W/2,460,75,'#fff4cc');g.restore();return}
- if(!game){talkPaint();g.restore();return}bg34(node);if(game.kind==='flight')flightPaint();else if(game.kind==='water')waterPaint();else if(game.kind==='battle')battlePaint();else if(game.kind==='rhythm')rhythmPaint();else if(game.kind==='cloudBeat')cloudPaint();else if(game.kind==='lanternWind')lanternPaint();else if(game.kind==='cinema')cinemaPaint();else if(game.kind==='defend')defendPaint();else if(game.kind==='chain')chainPaint();g.restore()};
-step=function(dt){old.step(dt);if(chapter>=3){if(typeof playing!=='undefined'&&(!playing||document.hidden))stopFx34();syncSky34();talkCue34()}if(chapter<3||!game||gal.open||$('journal').open||$('mapDialog').open||document.hidden)return;if(game.kind==='flight')flightTick(dt);if(game.kind==='battle'&&game.attackAt!=null){const age=t-game.attackAt;if(age>=.2&&game.attackSound===0){game.attackSound=1;sound34(game.attackKind===1?'Wind':'Transform',.56)}if(age>=.84&&game.attackSound===1){game.attackSound=2;sound34(game.attackGuard?'Bridge-Shield':'Cliff-Collapse',.5)}}if(game.kind==='cinema'&&['blueFinish','chainCinema','lionFinish'].includes(node.kind)&&!game.struck&&t-game.start>(reduced?.45:game.duration*({blueFinish:.44,chainCinema:.36,lionFinish:.25}[node.kind]))){game.struck=true;sound34('Sword',.85)}if(game.kind==='cinema'&&node.kind==='chainCinema'&&!game.drumStruck&&t-game.start>(reduced?1.5:game.duration*.53)){game.drumStruck=true;playTaiko(.95)}if(game.kind==='cinema'&&t-game.start>(reduced?Math.min(2,game.duration):game.duration))advance();if(game?.kind==='rhythm'&&!game.done&&game.stage===1&&!game.assist&&t-game.at>3.1){game.stage=0;game.miss++;if(game.miss>=2)game.assist=true;rhythmPanel()}};
+ if(!game){talkPaint();g.restore();return}bg34(node);if(game.kind==='flight')flightPaint();else if(game.kind==='water')waterPaint();else if(game.kind==='battle')battlePaint();else if(game.kind==='rhythm')rhythmPaint();else if(game.kind==='cloudBeat')cloudPaint();else if(game.kind==='lanternWind')lanternPaint();else if(game?.kind==='cinema')cinemaPaint();else if(game.kind==='defend')defendPaint();else if(game.kind==='chain')chainPaint();g.restore()};
+step=function(dt){old.step(dt);if(chapter>=3){if(typeof playing!=='undefined'&&(!playing||document.hidden))stopFx34();syncSky34();talkCue34()}if(chapter<3||!game||gal.open||$('journal').open||$('mapDialog').open||document.hidden)return;if(game.kind==='flight')flightTick(dt);if(game.kind==='battle')tickBattle34(dt);if(game?.kind==='battle'&&game.attackAt!=null){const age=t-game.attackAt;if(age>=.2&&game.attackSound===0){game.attackSound=1;sound34(game.attackKind===1?'Wind':'Transform',.56)}if(age>=.84&&game.attackSound===1){game.attackSound=2;sound34(game.attackGuard?'Bridge-Shield':'Cliff-Collapse',.5)}}if(game?.kind==='cinema'&&['blueFinish','chainCinema','lionFinish'].includes(node.kind)&&!game.struck&&t-game.start>(reduced?.45:game.duration*({blueFinish:.44,chainCinema:.36,lionFinish:.25}[node.kind]))){game.struck=true;sound34('Sword',.85)}if(game?.kind==='cinema'&&node.kind==='chainCinema'&&!game.drumStruck&&t-game.start>(reduced?1.5:game.duration*.53)){game.drumStruck=true;playTaiko(.95)}if(game?.kind==='cinema'&&t-game.start>(reduced?Math.min(2,game.duration):game.duration))advance();if(game?.kind==='rhythm'&&!game.done&&game.stage===1&&!game.assist&&t-game.at>3.1){game.stage=0;game.miss++;if(game.miss>=2)game.assist=true;rhythmPanel()}};
 document.addEventListener('keydown',e=>{if(chapter>=3&&game?.kind==='flight'&&['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();steer(e.key==='ArrowUp'?-1:1)}});
 // Chapter 3/4 location, route map, journal and gallery. All earlier chapters retain their existing UI.
 function clock34(){
