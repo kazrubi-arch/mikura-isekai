@@ -1,9 +1,9 @@
 // Change VERSION with each release. Scope stays inside this game.
-const VERSION = 'pwa-20270101-4';
+const VERSION = 'pwa-20270102-sky-layers1';
 const PREFIX = 'mikura-isekai-';
 const SHELL = PREFIX + 'shell-' + VERSION;
 const MEDIA = PREFIX + 'media-' + VERSION;
-const CORE = ['./','./index.html','./css/game.css','./css/mobile.css','./js/game.js','./js/pwa.js','./chapters/chapter0.js','./chapters/chapter1.js','./chapters/chapter2.js','./chapters/chapter34.js','./chapters/chapter34-cuts.js','./js/chapter34.js','./manifest.webmanifest','./assets/icons/icon-192.png','./assets/icons/icon-512.png','./assets/icons/icon-maskable.png','./assets/icons/apple-touch-icon.png'];
+const CORE = ['./','./index.html','./css/game.css','./css/mobile.css','./js/game.js','./js/pwa.js','./chapters/chapter0.js','./chapters/chapter1.js','./chapters/chapter2.js','./chapters/chapter34.js','./chapters/chapter34-cuts.js','./js/chapter34.js','./chapters/chapter59.js','./chapters/chapter59-assets.js','./js/chapter59.js','./js/chapter59-audio.js','./manifest.webmanifest','./assets/icons/icon-192.png','./assets/icons/icon-512.png','./assets/icons/icon-maskable.png','./assets/icons/apple-touch-icon.png'];
 const MAX_BYTES=120*1024*1024, MAX_ITEMS=120;
 const root = new URL(self.registration.scope);
 const scopeContains = url => url.origin === root.origin && url.pathname.startsWith(root.pathname);

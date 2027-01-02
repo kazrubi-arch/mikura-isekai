@@ -1,5 +1,7 @@
-# 異世界みくら冒険記 — 第0章〜第4章
-第0章から第4章までの制作・試遊版。公開版は別管理。
+# 異世界みくら冒険記 — 全10章
+第0章から最終章までの公開版。
+
+公開URL：<https://kazrubi-arch.github.io/mikura-isekai/>
 
 ## 試遊 (Mac / Windows)
 Python 3 がある環境でこのディレクトリを開き、次のコマンドを実行。
@@ -14,7 +16,7 @@ HTML を直接ダブルクリックするとブラウザの制限で音源読み
 - index.html / css/game.css — 画面
 - js/game.js — ゲーム進行、戦闘、地図、演出、音声制御
 - chapters/chapter0.js, chapter1.js, chapter2.js — 台本
-- assets/images — 原画・既存の画像。第2章の原画PNGは再圧縮せず利用。既存の第0〜1章のWebPアトラスは従前版のデータをそのまま分離。
+- assets/images — 原画・既存の画像。PNG・WebPの原画。旧版の未使用画像はバックアップブランチに保存。
 - assets/audio — 既存のMP3素材をバイト単位で分離。WAVからの再エンコードはしていない。
 - assets/video — オープニング
 - docs/dialogue-diff.txt — 台本差分。第0章は変更なし。第1章は霧・池へ戻る理由と文化部長の変身の補足、第2章は防災部長の台詞、会計部長の変身、旧水路の画面指定、水鏡から地上への場面転換と、町の俯瞰を水鏡に映すことの補足。薬師堂から学校へは残った迂回路を進み、第２章は学校到着前に終了。
@@ -36,3 +38,9 @@ Service Worker は最小の起動用ファイルと取得済みの画像・音�
 - js/chapter34.js：共通進行、空中飛行、水門、戦闘、回り込み、太鼓と鈴、映像演出
 - assets/images/ch34：追加原画をWebPで保存。既存の剣・精霊・役員・音楽を再利用。
 - docs/chapter34-test.md：確認範囲と未確認項目。
+
+## 第5章〜最終章
+- chapters/chapter59.js：台本と戦闘イベント
+- js/chapter59.js：後半の進行、戦闘、演出（2027年1月2日：空中の雲・風・攻撃演出をレイヤー化）
+- chapters/chapter59-assets.js：使用画像一覧（男女別の集合写真を含む）
+- 旧公開版：backup-before-full-game-20270102 ブランチ

@@ -45,11 +45,17 @@
 <audio id=chorus loop preload=none src="assets/audio/audio-29.mp3"></audio>
 <script src="chapters/chapter0.js"></script>
 <script src="chapters/chapter1.js"></script>
-<script src="chapters/chapter2.js"></script>
-<script src="js/game.js?v=audio2"></script>
-<script src="chapters/chapter34.js?v=1"></script>
-<script src="chapters/chapter34-cuts.js?v=1"></script>
-<script src="js/chapter34.js?v=2"></script>
+<script src="chapters/chapter2.js?v=cinematic5"></script>
+<!-- The large audio bridge is needed only when opened as a local file. -->
+<script>if(location.protocol==='file:')document.write('<script src="js/offline-audio.js"><\/script>');</script>
+<script src="js/game.js?v=cinematic5"></script>
+<script src="chapters/chapter34.js?v=10"></script>
+<script src="chapters/chapter34-cuts.js?v=11"></script>
+<script src="js/chapter34.js?v=sky-layers1"></script>
+<script src="chapters/chapter59.js"></script>
+<script src="chapters/chapter59-assets.js"></script>
+<script src="js/chapter59-audio.js"></script>
+<script src="js/chapter59.js?v=sky-layers1"></script>
 <script>
 (()=>{
  const root=document.documentElement, button=document.getElementById('fullscreenBtn'), label=document.getElementById('fullscreenLabel');

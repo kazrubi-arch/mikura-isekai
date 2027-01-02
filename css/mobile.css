@@ -124,3 +124,11 @@
  main>.gameStage{display:contents}
  main>.gameStage>figure{width:100%;height:auto;max-height:none;max-width:none;aspect-ratio:1672/941}
 }
+
+/* Chapters 3/4: reserve the same dialogue/controls space in every desktop scene. */
+@media (min-width:681px) and (min-height:551px){
+ :root[data-ch34="true"] main{grid-template-rows:auto 1.8em 2.2em minmax(0,1fr) clamp(142px,24dvh,218px)}
+ :root[data-ch34="true"] main>#clockLine,:root[data-ch34="true"] main>#quest{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+ :root[data-ch34="true"] main>#panel{height:100%;max-height:none;box-sizing:border-box;overflow-y:auto}
+ :root[data-ch34="true"] main>.gameStage>figure{width:min(100%,177.683cqh);margin:0;aspect-ratio:1672/941}
+}
