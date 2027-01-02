@@ -17,17 +17,17 @@ const legacyArt={
 const heroArt=()=>row?'sora':'hina';
 const subst=x=>String(x??'').replaceAll('{主人公名}',name).replaceAll('{主人公}',name).replaceAll('{自称}',row?'ぼく':'わたし').replaceAll('$name',name);
 const ready=im=>!!(im?.complete&&im.naturalWidth);
-function img(src,key=''){const cut=legacyArt[key]?.[1],cacheKey=src+(cut!=null?'#'+cut:'');if(!loaded.has(cacheKey)){const i=new Image();i.src=src;i._lateCut=cut;loaded.set(cacheKey,i);if(loaded.size>20)loaded.delete(loaded.keys().next().value)}return loaded.get(cacheKey)}
+function img(src,key=''){const cut=legacyArt[key]?.[1],cacheKey=src+(cut!=null?'#'+cut:'');if(!loaded.has(cacheKey)){const i=new Image();i.src=src;i._lateCut=cut;i._lateKey=key;loaded.set(cacheKey,i);if(loaded.size>20)loaded.delete(loaded.keys().next().value)}return loaded.get(cacheKey)}
 function artFor(k){const set=window.lateArt||{};if(legacyArt[k])return legacyArt[k][0];const v=set[k],f=v&&typeof v==='object'?(v[heroArt()]||v.common||v.hina):v;return f?'assets/images/ch59/'+f:fallback[chapter]||fallback[9]}
 function artPath(q){return artFor((q===s&&artKey)||q?.id||String(chapter)+'-01')}
 function resolveArt(q,L,E){if(!q)return '';let key=q.id;const map=window.lateArt||{},use=k=>{if(map[k]||legacyArt[k])key=k};
  if(q.id==='5-01'&&L===11)key='real-hall';
  if(q.id==='5-02'&&L>=6&&E>=1)use('5-02-after');
  if(q.id==='5-03'&&L>=3&&E>=1)use('5-03-after');
- if(q.id==='5-04'){if(L<4)use('5-04-before');if(L>=6)use('5-04-after')}
+ if(q.id==='5-04'){if(E>=1)use('5-04-after');else if(L<4)use('5-04-before');else use('5-04')}
  if(q.id==='5-05'&&L>=2&&E>=1)use('5-05-after');
- if(q.id==='5-06'&&E===0)use('5-06-before');
- if(q.id==='5-06'&&L>=4&&E>=1)use('5-06-after');
+ if(q.id==='5-06'&&E<2)use('5-06-before');
+ if(q.id==='5-06'&&L>=4&&E>=2)use('5-06-after');
  if(q.id==='5-06'&&L>=5)use('5-08-reunion');
  if(q.id==='5-06'&&L===8)use('5-07');
  if(q.id==='5-08'&&E===0)use('5-08-before');
@@ -48,22 +48,23 @@ function resolveArt(q,L,E){if(!q)return '';let key=q.id;const map=window.lateArt
  if(q.id==='6-09'&&L>=5)use('6-09-board');
  if(q.id==='7-03'&&L===9&&E>=2)use('7-03-shadow');
  if(q.id==='7-03'&&L>=10){key='7-01';use('7-03-sad')}
- if(q.id==='7-04'&&(L===0||L===4))key='7-01';
+ if(q.id==='7-04'&&(L===0||L===4||L===5&&E<2))use('7-04-name');
  if(q.id==='7-04'&&L>=1&&L<4)key='real-hall';
- if(q.id==='7-04'&&L>=5)use('7-04-restore');
- if(q.id==='7-06'&&L>=5&&L<6)use('7-06-fallen');
- if(q.id==='7-06'&&L>=6&&L<15)use('7-06-recover');
+ if(q.id==='7-04'&&L>=5&&E>=2)use('7-04-restore');
+ if(q.id==='7-06'&&L>=5&&E<3)use('7-06-fallen');
+ if(q.id==='7-06'&&L>=6&&L<=15&&E>=3)use('7-06-recover');
  if(q.id==='7-06'&&L>=15&&E>=4)use('7-06-released');
- if(q.id==='7-06'&&L>=17&&E>=4)use('7-06-embrace');
+ if(q.id==='7-06'&&L>=18&&E>=5)use('7-06-embrace');
  if(q.id==='8-04'&&L<2){key='8-03';use('8-04-before-isekai')}
  if(q.id==='8-04'&&L>=2&&L<4)use('8-04-real');
- if(q.id==='9-01'&&L===2)key='real-girl';
+ if(q.id==='9-01'&&L===2)use('9-01-sticker');
  if(q.id==='9-03'&&L>=1)use('9-03-landed');
  if(q.id==='9-05')use(L>=3&&E>=1?'9-05-lit':'9-05-dark');
  if(q.id==='8-08'&&E===0)use('8-08-before');
  if(q.id==='9-06'&&L>=5&&L<=11){if(E>=1)use('9-06-after');else use('9-06-stone')}
- if(q.id==='9-07'&&L>=6)use('9-07-photo');
- if(q.id==='9-10'){use('9-10-yakushi');if(L>=q.lines.length)use('9-10-photo')}
+ if(q.id==='9-07'&&E>=2)use('9-07-photo');
+ if(q.id==='9-10'){use('9-10-yakushi');if(E>=2)use('9-10-photo')}
+ if(q.id==='8-06')use(E>=3?'8-06-open':E>=2?'8-06-lock0':'8-06-lock3');
  return key;
 }
 function loadScene(q){if(q){const k=resolveArt(q,0,0);img(artFor(k),k)}}
@@ -72,15 +73,16 @@ function syncArt(){if(!s)return;const key=resolveArt(s,li,ei);if(artKey!==key||!
  // Warm the next few actual cuts. Never request the uncorrected scene base as a transition placeholder.
  for(const [l,e] of [[li+1,ei],[li,ei+1],[li+2,ei+1]]){if(l<=s.lines.length){const k=resolveArt(s,l,e);if(k!==key)img(artFor(k),k)}}
  if(s.id==='6-03'){for(const k of ['6-03-hide','6-03-found','6-03','6-03-log','6-03-returned'])img(artFor(k),k)}
+ if(s.id==='8-06')for(const k of ['8-06-lock3','8-06-lock2','8-06-lock1','8-06-lock0','8-06-open'])img(artFor(k),k);
  if(s.id==='9-10')for(const k of ['9-10-yakushi','9-10-yakushi-strike','9-10-photo'])img(artFor(k),k);
  if(s.id==='9-09')for(const k of ['recap-foot','recap-mirror','recap-spirit','5-08-reunion','7-07','8-08','9-06-stone','9-07-photo','9-09-yakushi'])img(artFor(k),k);
 }
 function cueSceneAudio(){if(playing&&soundtrack()===-1&&current!==-1){requested=-1;waitCue=0;const src=musicSource;openTrack(-1);if(src&&audioCtx){try{src.gain.gain.cancelScheduledValues(audioCtx.currentTime);src.gain.gain.setValueAtTime(.0001,audioCtx.currentTime);src.source.stop(audioCtx.currentTime+.02)}catch{}}}}
 function progress(){growth.storyChapter=chapter;growth.storyStage='c'+chapter+'-'+si;growth.late={si,li,ei,floor:eventFloor};growth.lateMet=[...lateMet];growth.minutes=minutes;storyStage=growth.storyStage;checkpoint()}
-const currentPlace=(q=s)=>q?.id==='5-09'&&li>=9?'異世界・空の城 鉄の胸の内側':q?.id==='6-06'&&artKey==='6-06-memory'?'百年前の異世界・星の航路':q?.id==='6-06'?'異世界の御蔵・地図にない森':q?.id==='6-09'&&li<5?'異世界の御蔵・森の出口':q?.id==='8-04'&&li>=2&&li<4?'現実の御蔵・片柳小学校 校庭':q?.id==='5-01'&&li>=12?q.place:q?.id==='5-06'&&li>=5?'異世界の御蔵・片柳小学校 校庭':q?.id==='5-08'&&li>=8&&ei>=2?'異世界の御蔵・片柳小学校 校庭':q?.id==='6-05'&&li>=6?'百年前の記憶':(q?.locations||[]).filter(v=>v.after<=li).at(-1)?.place||q?.place||'帰り道';
-function setHead(q=s){const place=currentPlace(q);set(kind==='talk'?'talk':'late'+kind,'late',titles[chapter]);document.documentElement.setAttribute('data-ch34','true');$('clockLine').hidden=false;text('clockLine',(place.includes('現実')&&place.includes('異世界')?'二つの御蔵':place.includes('現実')?'現実の御蔵':place.includes('百年前')?'百年前の異世界':'異世界の御蔵')+'　｜　'+place.replace(/^現実と異世界の御蔵・|^異世界の御蔵・|^現実の御蔵・|^異世界・|^百年前の異世界・/,''));setGoal(q?.title||titles[chapter]);}
+const currentPlace=(q=s)=>q?.id==='9-09'?'現実の御蔵・季節の移り変わり':q?.id==='5-09'&&li>=9?'異世界・空の城 鉄の胸の内側':q?.id==='6-06'&&artKey==='6-06-memory'?'百年前の異世界・星の航路':q?.id==='6-06'?'異世界の御蔵・地図にない森':q?.id==='6-09'&&li<5?'異世界の御蔵・森の出口':q?.id==='8-04'&&li>=2&&li<4?'現実の御蔵・片柳小学校 校庭':q?.id==='5-01'&&li>=12?q.place:q?.id==='5-06'&&li>=5?'異世界の御蔵・片柳小学校 校庭':q?.id==='5-08'&&li>=8&&ei>=2?'異世界の御蔵・片柳小学校 校庭':q?.id==='6-05'&&li>=6?'百年前の記憶':(q?.locations||[]).filter(v=>v.after<=li).at(-1)?.place||q?.place||'帰り道';
+function setHead(q=s){const place=currentPlace(q);set(kind==='talk'?'talk':'late'+kind,'late',titles[chapter]);document.documentElement.setAttribute('data-ch34','true');$('clockLine').hidden=false;text('clockLine',(place.includes('現実')&&place.includes('異世界')?'二つの御蔵':place.includes('現実')?'現実の御蔵':place.includes('百年前')?'百年前の異世界':'異世界の御蔵')+'　｜　'+place.replace(/^現実と異世界の御蔵・|^異世界の御蔵・|^現実の御蔵・|^異世界・|^百年前の異世界・/,''));setGoal(subst(q?.title||titles[chapter]));}
 const buttons=(actor,words,actions,note='')=>{actionList=actions.map(x=>x[0]);early.panel(actor,subst(words),actions,note)};
-function begin(ch=5,idx=0,line=0,event=0,floor=0){chapter=ch;inStory=true;fight=null;growth.level||=5;growth.lateMet||=[];lateMet.clear();growth.lateMet.forEach(n=>lateMet.add(n));completion=false;si=idx;li=line;ei=event;eventFloor=floor;if(ch===5&&idx===0&&line===0&&event===0&&!growth.latePaceChosen){s=book[chapter][si];b=null;ev=null;anim=null;fx=null;kind='pace';setSceneArt();setHead();progress();buttons('戦闘モードを選ぼう','第５章からは敵の攻撃が強くなるよ。好きな速さで冒険しよう。',[['通常モード',()=>selectPace(false),'hot'],['ゆっくりモード',()=>selectPace(true),'alt']],'ゆっくり：合図の受付時間が長く、敵の攻撃も弱くなります。旅の手帳からいつでも変更できます。');return}enter(false)}
+function begin(ch=5,idx=0,line=0,event=0,floor=0){chapter=ch;inStory=true;fight=null;growth.level||=5;growth.lateMet||=[];lateMet.clear();growth.lateMet.forEach(n=>lateMet.add(n));completion=false;si=idx;li=line;ei=event;eventFloor=floor;if(ch===5&&idx===0&&line===0&&event===0&&!growth.latePaceChosen){s=book[chapter][si];b=null;ev=null;anim=null;fx=null;kind='pace';setSceneArt();setHead();progress();buttons('戦闘モードを選ぼう','第５章からは敵の攻撃が強くなるよ。好きな速さで冒険しよう。',[['通常モード',()=>selectPace(false),'hot'],['ゆっくりモード',()=>selectPace(true),'alt']],'予兆を見て、金色の合図で防御・回避し、すきに反撃しよう。ゆっくりモードは旅の手帳からいつでも選べます。');return}enter(false)}
 function selectPace(slow){growth.slow=slow;growth.latePaceChosen=true;checkpoint();enter(false)}
 function enter(reset=true){if(reset){li=0;ei=0;eventFloor=0}b=null;ev=null;anim=null;fx=null;s=book[chapter]?.[si];if(!s)return finish();s.events||=[];s.events.sort((a,z)=>a.after-z.after);setSceneArt();show()}
 function nextScene(){si++;enter()}
@@ -205,7 +207,7 @@ function resolveIncoming(){
    if(ok){
      good=true;b.perfect=late;b.exposure=true;reaction=type==='dodge'?'dodge':type==='guard'?'guard':'hit';fxType=type;
      if(support){addEnergy(2);words='仲間の力をためた！ 連携 '+b.energy+' / 3';}
-     else{if(shortIsCombo(p))b.energy=0;else if(b.combo)addEnergy(2);b.turn++;b.enemy=Math.max(0,b.phases.length-b.turn);progressed=true;words=p.success||p.result|| (type==='dodge'?'回避成功！ 次の黒い魔力が見えた！':type==='guard'?'守った！ 仲間が動ける！':'呪いをひとつ外した！');}
+     else{if(shortIsCombo(p))b.energy=0;else if(b.combo)addEnergy(2);b.turn++;b.enemy=Math.max(0,b.phases.length-b.turn);progressed=true;words=p.success||p.result|| (type==='dodge'?'回避成功！ 次の黒い魔力が見えた！':type==='guard'?'守った！ 仲間が動ける！':s.id==='8-08'?'みんなの力がつながった！':/^8-0[23]$/.test(s.id)?'連携成功！ 次の手順へ！':'呪いをひとつ外した！');}
    }else{b.damage=type==='guard'&&action?Math.round(raw*.3):raw;if(!action)words='黒い魔力が攻めてきた！ 次の予兆を見よう。';else if(action===b.expected)words='合図がまだだよ！ 次の金色の合図を待とう。';else words='黒い魔力に押された。次は '+b.expected+'！';b.mistakes++;}
  }
  if(b.damage){b.hp=Math.max(0,b.hp-b.damage);sfx('hit');}else sfx(good&&fxType==='dodge'?'dodge':good?'magic':'wind');
@@ -224,7 +226,9 @@ function battleTick(){if(!b||b.done||kind!=='battle')return;const elapsed=t-b.at
 function resolved(){anim=null;if(!b)return;b.locked=false;if(b.hp<=0){kind='retry';setHead();buttons('ミナモ','大丈夫。一緒にもう一度やろう！ 防御や回避の合図を見てね。',[['再挑戦',()=>startBattle(ev),'hot'],['ゆっくり再挑戦',()=>{growth.slow=true;checkpoint();startBattle(ev)},'alt']],'戦闘の最初から、体力が回復します。ゆっくりモードでは相手の攻撃が遅く、弱くなります。');return}
  if(b.enemy<=0)return winBattle();if(b.major&&b.after==='opening')return battleOpening();battleWindup()}
 function winBattle(){b.done=true;b.stage='victory';kind='victory';setHead();growth.lateRewards||=[];const id=s.id+':'+ei;if(!growth.lateRewards.includes(id)){growth.lateRewards.push(id);growth.level=(growth.level||5)+1;growth.evades=(growth.evades||0)+b.reflects;checkpoint()}sfx('magic');fx={type:'win',at:t,correct:true,duration:1};buttons('勝利！',ev.success||'仲間の力がつながり、黒い魔力を払った！',[['続ける',advanceEvent,'hot']],'Lv.'+growth.level+'　｜　経験と成長が次の戦闘に反映されます。');}
-function cover(im,dx=0,dy=0,zoom=1){if(!ready(im))return false;const cut=im._lateCut,w=cut!=null?im.width/2:im.width,h=cut!=null?im.height/2:im.height,sx=cut!=null?(cut%2)*w:0,sy=cut!=null?Math.floor(cut/2)*h:0;drawFill(g,im,sx,sy,w,h,dx+W*(1-zoom)/2,dy+H*(1-zoom)/2,W*zoom,H*zoom);return true}
+function cover(im,dx=0,dy=0,zoom=1){if(!ready(im))return false;const cut=im._lateCut,w=cut!=null?im.width/2:im.width,h=cut!=null?im.height/2:im.height,sx=cut!=null?(cut%2)*w:0,sy=cut!=null?Math.floor(cut/2)*h:0;drawFill(g,im,sx,sy,w,h,dx+W*(1-zoom)/2,dy+H*(1-zoom)/2,W*zoom,H*zoom);
+ const clocks={'8-02':[499,104,13,'#f6d78d'],'8-04-real':[261,59,8.8,'#e2e5dc'],'8-04-before':[245,60,8.7,'#e2e5dc'],'9-03-landed':[317,121,8.7,'#e2e5dc']};const face=clocks[im._lateKey];
+ if(face){const [cx,cy,r,col]=face;g.save();g.translate(dx+W*(1-zoom)/2+cx*W*zoom/640,dy+H*(1-zoom)/2+cy*H*zoom/360);g.scale(W*zoom/640,H*zoom/360);g.fillStyle=col;g.beginPath();g.arc(0,0,r,0,TAU);g.fill();g.strokeStyle='#4c4137';g.lineWidth=.7;for(let j=0;j<12;j++){const a=j*TAU/12;g.beginPath();g.moveTo(Math.sin(a)*r*.74,-Math.cos(a)*r*.74);g.lineTo(Math.sin(a)*r*.9,-Math.cos(a)*r*.9);g.stroke()}for(const [a,len,weight] of [[(5+17/60)*TAU/12,.56,1.25],[17*TAU/60,.83,.85]]){g.lineWidth=weight;g.beginPath();g.moveTo(0,0);g.lineTo(Math.sin(a)*r*len,-Math.cos(a)*r*len);g.stroke()}g.restore()}return true}
 function shade(a){g.fillStyle='rgba(4,20,38,'+a+')';g.fillRect(0,0,W,H)}
 function particle(x,y,p,color){g.save();g.globalCompositeOperation='screen';for(let i=0;i<22;i++){const a=i*TAU/22,rr=60+p*260;const u=x+Math.cos(a)*rr,v=y+Math.sin(a)*rr;g.globalAlpha=(1-p)*.75;glow(u,v,22,color);g.fillStyle=color;g.beginPath();g.arc(u,v,4+5*(1-p),0,TAU);g.fill()}g.restore()}
 function aura(x,y,r,color){g.save();g.globalCompositeOperation='screen';glow(x,y,r,color);g.restore()}
@@ -342,6 +346,7 @@ function skyImpact59(ex,ey,px,py,p){
   g.beginPath();g.moveTo(-7,0);g.lineTo(8+hit*13,-2);g.lineTo(17,0);g.lineTo(0,5);g.closePath();g.fill();g.restore();
  }
 }
+function claspCount(){return b?Math.ceil(3*b.enemy/b.maxEnemy):3}
 function renderBattle(){
  const time=fx?t-fx.at:99,p=Math.min(1,time/(fx?.duration||1.12)),showFx=!!fx&&p<1,action=fx?.type,attack=action==='attack'||action==='ally',dodge=action==='dodge';
  const [ex,ey]=battleTargets[s.id]||[1260,420];
@@ -402,7 +407,9 @@ function renderBattle(){
  box(40,34,620,112,'#061d31ee',18,'#d4c698');box(1012,34,620,112,'#061d31ee',18,'#d4c698');
  battleText(name+'  Lv.'+(growth.level||1)+'　'+b.hp+' / '+b.max,350,80,29,'#e6f9ec');
  const label=ev?.target||'黒い魔力';
- battleText(b.major?label+'　'+b.enemy+' / '+b.maxEnemy:label+'　残り '+b.enemy+' / '+b.maxEnemy,1322,80,29,'#ffdecf');
+ const tower=/^8-0[23]$/.test(s.id);const remaining=s.id==='8-02'?Math.min(2,b.enemy):b.enemy===0?0:2;
+ battleText(b.major?label+'　'+b.enemy+' / '+b.maxEnemy:tower?'連携手順　残り '+b.enemy+' / '+b.maxEnemy:label+'　残り '+b.enemy+' / '+b.maxEnemy,1322,80,29,'#ffdecf');
+ if(tower||s.id==='8-06'){const n=tower?remaining:claspCount(),max=tower?2:3;box(1012,221,620,52,'#102a40e9',12,'#e6d4aa');battleText((tower?'鎖':'留め具')+'　残り '+n+' / '+max,1322,257,29,'#ffe4a8');}
  gauge(80,104,540,b.hp/b.max,'#64e5ac');gauge(1052,104,540,b.enemy/b.maxEnemy,'#f58ba7');
  if(showFx&&b.enemyDamage>0){box(1090,152,464,52,'#301d44eb',14,'#e9bf86');battleText('呪具へのダメージ  −'+b.enemyDamage,1322,186,29,'#ffeaa7');}
  if(showFx&&b.damage>0){box(108,152,484,52,'#411d3ae8',14,'#ffadb0');battleText(name+' のダメージ  −'+b.damage,350,186,29,'#ffb5ac');}
@@ -427,9 +434,9 @@ function renderBattle(){
 const cinemaShots={
  '5-02|炎の第二覚醒':{frames:[[0,'5-02'],[.64,'5-02-after']],mode:'fire',from:[1200,690],to:[790,195],after:[420,690],col:'#ff9250',focus:[900,480]},
  '5-03|氷の第二覚醒':{frames:[[0,'5-03'],[.62,'5-03-after']],mode:'ice',from:[360,560],to:[1530,205],after:[1130,830],col:'#9eeeff',focus:[970,470]},
- '5-04|漆黒の第二覚醒':{frames:[[0,'5-04-before'],[.22,'5-04'],[.68,'5-04-after']],mode:'dark',from:[590,650],to:[1375,230],col:'#caa4ff',focus:[1020,480]},
+ '5-04|漆黒の第二覚醒':{frames:[[0,'5-04'],[.68,'5-04-after']],mode:'dark',from:[590,650],to:[1375,230],col:'#caa4ff',focus:[1020,480]},
  '5-05|雷の第二覚醒':{frames:[[0,'5-05'],[.62,'5-05-after']],mode:'thunder',from:[760,210],to:[1500,205],col:'#ffe782',focus:[1040,330]},
- '5-06|風の第二覚醒':{frames:[[0,'5-06-before'],[.28,'5-06'],[.64,'5-06-after']],mode:'wind',from:[580,510],to:[1380,230],after:[1250,580],col:'#a1ffd0',focus:[1150,470]},
+ '5-06|風の第二覚醒':{frames:[[0,'5-06-before'],[.64,'5-06-after']],mode:'wind',from:[580,510],to:[1380,230],after:[1250,580],col:'#a1ffd0',focus:[1150,470]},
  '5-06|竜の影':{frames:[[0,'5-08-reunion'],[.44,'5-07']],mode:'dragon',col:'#ceeeff',focus:[1240,240]},
  '5-08|五星天翔':{frames:[[0,'5-08-before'],[.35,'5-08'],[.83,'5-08-reunion']],mode:'five',from:[836,690],to:[900,175],col:'#ffe899',focus:[880,310]},
  '5-08|再会の写真':{frames:[[0,'5-08-reunion']],mode:'photo',focus:[836,440]},
@@ -447,7 +454,7 @@ const cinemaShots={
  '7-03|百年前':{frames:[[0,'7-03']],mode:'memory',col:'#ffdfac',focus:[820,470]},
  '7-03|消えた名':{frames:[[0,'7-03'],[.58,'7-03-shadow']],mode:'lost',from:[850,600],to:[580,480],col:'#caa7ff',focus:[690,470]},
  '7-03|百年':{frames:[[0,'7-03-shadow'],[.58,'7-03-sad']],mode:'years',col:'#ffd5a0',focus:[640,540]},
- '7-04|ワタル':{frames:[[0,'7-01'],[.48,'7-04-restore']],mode:'restore',from:[1070,510],to:[610,440],col:'#ffe9a0',focus:[660,450]},
+ '7-04|ワタル':{frames:[[0,'7-04-name'],[.48,'7-04-restore']],mode:'restore',from:[1070,510],to:[610,440],col:'#ffe9a0',focus:[660,450]},
  '7-05|名前の光':{frames:[[0,'7-05']],mode:'portal',from:[640,690],to:[1030,470],col:'#a7eaff',focus:[1080,490]},
  '7-06|第三の錠':{frames:[[0,'7-06'],[.57,'7-06-fallen']],mode:'fall',from:[860,300],to:[650,810],col:'#e9b5ff',focus:[870,380]},
  '7-06|命の水鏡':{frames:[[0,'7-06-fallen'],[.56,'7-06-recover']],mode:'healing',from:[740,590],to:[840,780],col:'#adfff4',focus:[880,580]},
@@ -455,8 +462,8 @@ const cinemaShots={
  '7-07|百年ぶりの抱っこ':{frames:[[0,'7-07']],mode:'embrace',from:[1010,315],to:[800,410],col:'#fff0c1',focus:[860,380]},
  '8-01|四隊出撃':{frames:[[0,'8-01']],mode:'four',from:[836,690],to:[836,335],col:'#ffe997',focus:[836,340]},
  '8-04|現実の御蔵からの援軍':{frames:[[0,'8-04-before'],[.30,'8-04-real'],[.68,'8-04']],mode:'aid',from:[835,800],to:[850,445],col:'#ffe298',focus:[860,510]},
- '8-06|生命の雨':{frames:[[0,'8-06']],mode:'rain',from:[850,260],to:[945,740],col:'#b4f7e4',focus:[980,460]},
- '8-06|胸が開く':{frames:[[0,'8-06']],mode:'chest',from:[1190,500],to:[1190,500],col:'#ffe392',focus:[1190,500]},
+ '8-06|生命の雨':{frames:[[0,'8-06-lock3']],mode:'rain',from:[850,260],to:[945,740],col:'#b4f7e4',focus:[980,460]},
+ '8-06|胸が開く':{frames:[[0,'8-06-open']],mode:'chest',from:[1190,500],to:[1190,500],col:'#ffe392',focus:[1190,500]},
  '8-07|金色のカエル':{frames:[[0,'8-07']],mode:'starFrog',from:[1070,370],to:[1050,735],col:'#ffe28b',focus:[1060,520]},
  '8-08|御蔵・天つなぎ':{frames:[[0,'8-08-before'],[.45,'8-08'],[.77,'8-09']],mode:'anchor',from:[820,670],to:[815,585],col:'#ffe691',focus:[830,510]},
  '9-03|御蔵、着地':{frames:[[0,'9-03-landed']],mode:'landing',from:[840,725],to:[840,725],col:'#ffe7a5',focus:[840,590]},
@@ -467,7 +474,7 @@ const cinemaShots={
  '9-08|冒険の結び':{frames:[[0,'9-08']],mode:'ending',from:[1050,820],to:[820,820],col:'#a8eaff',focus:[1020,630]},
  '9-09|思い出と季節の移行':{frames:[[0,'9-09']],mode:'recap',focus:[836,450]},
  '9-10|餅つき':{frames:[[0,'9-10-yakushi'],[.42,'9-10-yakushi-strike']],mode:'mochi',focus:[1100,570]},
- '9-10|新春の全員写真':{frames:[[0,'9-10-photo']],mode:'photo',focus:[836,440]},
+ '9-10|新春の全員写真':{frames:[[0,'9-10-yakushi'],[.75,'9-10-photo']],mode:'photo',focus:[836,440]},
  '9-10|完':{frames:[[0,'9-10-photo']],mode:'end',focus:[836,470]}
 };
 const cinemaSpec=(q=s,e=ev)=>cinemaShots[q?.id+'|'+e?.title];
@@ -618,7 +625,7 @@ function cinemaFX(v,p){
 function lateRender(){if(chapter<5)return early.render();g.save();g.fillStyle='#09283b';g.fillRect(0,0,W,H);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';const age=t-entered;const battle=b&&['battle','victory','retry'].includes(kind);let zoom=reduced?1:1+Math.min(.035,Math.max(0,age)*.003);if(battle)zoom=1;if(battle&&fx&&!reduced&&t-fx.at<.35&&!fx.correct){zoom=1.026}const shake=battle&&fx&&!reduced&&t-fx.at<.45?Math.sin((t-fx.at)*46)*7:0;
  const cine=kind==='cinema'&&anim,recap=s?.id==='9-09'&&cine;
  const v=cine?cinemaSpec():null,p=cine?unit((t-anim.at)/anim.duration):0;
- if(!recap&&!(cine?cinemaFrame(v,p):cover(visual,shake,0,zoom)))battleText('場面を読み込んでいます…',836,470,38,'#e9d8ab');
+ if(!recap&&!(cine?cinemaFrame(v,p):battle&&s?.id==='8-06'?cover(img(artFor('8-06-lock'+claspCount()),'8-06-lock'+claspCount()),shake,0,zoom):cover(visual,shake,0,zoom)))battleText('場面を読み込んでいます…',836,470,38,'#e9d8ab');
  if(s?.id==='9-09'&&kind==='cinema'&&anim){
  const a=t-anim.at,sequence=['recap-foot','recap-mirror','recap-spirit','5-08-reunion','7-07','8-08','9-06-stone','9-07-photo'];
  const frame=Math.floor(a/1.65),k=sequence[frame],q=(a%1.65)/1.65;
@@ -653,7 +660,8 @@ function lateRender(){if(chapter<5)return early.render();g.save();g.fillStyle='#
  if(!battle&&s?.id==='7-04'&&li===0){box(555,700,562,110,'#081b33cc',18,'#e9d494');const n=ei>=1?3:choiceAt;const answer=['ワ','タ','ル'].map((v,i)=>i<n?v:'□').join('　');battleText(answer,836,773,64,'#ffeaa9')}
  if(!battle&&s?.id==='8-01'&&li>=4){const colors=['#84e6ab','#f9e473','#b7eaff','#ff9062'];g.save();for(let i=0;i<4;i++){glow(520+i*220,140,50,colors[i]);g.fillStyle=colors[i];g.beginPath();g.arc(520+i*220,140,12,0,TAU);g.fill()}g.restore()}
  if(!battle&&((s?.id==='6-05'&&artKey==='6-05-memory')||(s?.id==='6-06'&&artKey==='6-06-memory'))){box(610,35,452,70,'#372718dc',14,'#e8c996');battleText('百年前の記憶',836,82,36,'#ffe6b0');}
- if(!battle&&s?.id==='5-09'&&li>=9){box(600,35,472,70,'#251b36dc',14,'#e8c996');battleText('空の城 ― 鉄の胸の内側',836,82,32,'#ffe6b0');}
+ if(!battle&&s?.id==='5-09'&&li>=9){box(600,35,472,70,'#251b36dc',14,'#e8c996');battleText(li===9?'幼い声 ― 鉄の胸の内側':'鎧の声 ― 外側',836,82,32,'#ffe6b0');}
+ if((cine&&v?.mode==='years')||(!battle&&!cine&&s?.id==='7-03'&&li===10)){box(170,700,1332,100,'#12243dec',16,'#e5cc98');battleText('異世界では百年、現実では数十年',836,767,48,'#fff0c7');}
  if(!battle&&s?.id==='7-03'&&artKey==='7-03-sad'){box(570,35,532,70,'#372718dc',14,'#e8c996');battleText('何度も訪ねた記憶',836,82,36,'#ffe6b0');}
 
  if(!battle&&s?.id==='9-05'&&kind==='cinema'&&anim){const a=t-anim.at;if(a<3){shade(.25);watch0(836,450,2.0,a<1.4?0:1,17);}else{cover(img(artFor('9-06')));shade(.24);box(195,670,1282,142,'#071b30e8',20,'#d8c580');battleText('翌日 ― 夏祭りの日',836,755,58,'#fff0c8')}}

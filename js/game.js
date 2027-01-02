@@ -1,6 +1,6 @@
 
 'use strict';
-const $=id=>document.getElementById(id),c=document.querySelector('canvas'),g=c.getContext('2d'),artNames=["cover", "bg", "hero", "a", "b", "frog", "pond", "canal", "people", "island", "blade", "foes", "crew", "monsters", "shell", "guards", "officers", "beasts", "yard", "vapor0", "vapor1", "vapor2", "vapor3", "cavern", "fest", "pose5", "arena5", "foes5", "forest6", "captain6", "wood6", "deck7", "crew7", "memo7", "ruu7", "keep8", "enemy8", "down8", "lane9", "plaza9", "dew9", "locals9", "opPond", "opFlight", "titleSky","day0","plunge","become","skyReveal"],art=["assets/images/cover.webp", "assets/images/bg.webp", "assets/images/hero.webp", "assets/images/a.webp", "assets/images/b.webp", "assets/images/frog.webp", "assets/images/pond.webp", "assets/images/canal.webp", "assets/images/people.webp", "assets/images/bg.webp", "assets/images/bg.webp", "assets/images/bg.webp", "assets/images/crew.webp", "assets/images/monsters.webp", "assets/images/shell.webp", "assets/images/guards.webp", "assets/images/officers.webp", "assets/images/bg.webp", "assets/images/bg.webp", "assets/images/bg.webp", "assets/images/bg.webp", "assets/images/bg.webp", "assets/images/bg.webp", "assets/images/bg.webp", "assets/images/fest.webp", "assets/images/pose5.webp", "assets/images/bg.webp", "assets/images/bg.webp", "assets/images/bg.webp", "assets/images/bg.webp", "assets/images/bg.webp", "assets/images/bg.webp", "assets/images/bg.webp", "assets/images/bg.webp", "assets/images/bg.webp", "assets/images/keep8.webp", "assets/images/enemy8.webp", "assets/images/bg.webp", "assets/images/lane9.webp", "assets/images/bg.webp", "assets/images/bg.webp", "assets/images/locals9.webp", "assets/images/opPond.webp", "assets/images/opFlight.webp", "assets/images/titleSky.webp", "assets/images/day0.webp", "assets/images/plunge.webp", "assets/images/become.webp", "assets/images/skyReveal.webp", "assets/images/culture.webp"].map(k=>{let im=new Image();im.src=k;return im}),[cover,bg,hero,a,b,frog,pond,canal,people,island,blade,foes,crew,monsters,shell,guards,officers,beasts,yard,vapor0,vapor1,vapor2,vapor3,cavern,fest,pose5,arena5,foes5,forest6,captain6,wood6,deck7,crew7,memo7,ruu7,keep8,enemy8,down8,lane9,plaza9,dew9,locals9,opPond,opFlight,titleSky,day0,plunge,become,skyReveal,culture]=art;
+const $=id=>document.getElementById(id),c=document.querySelector('canvas'),g=c.getContext('2d'),artNames=["cover", "bg", "hero", "a", "b", "frog", "pond", "canal", "people", "island", "blade", "foes", "crew", "monsters", "shell", "guards", "officers", "beasts", "yard", "vapor0", "vapor1", "vapor2", "vapor3", "cavern", "fest", "pose5", "arena5", "foes5", "forest6", "captain6", "wood6", "deck7", "crew7", "memo7", "ruu7", "keep8", "enemy8", "down8", "lane9", "plaza9", "dew9", "locals9", "opPond", "opFlight", "titleSky","day0","plunge","become","skyReveal"],art=["assets/images/cover.webp", "assets/images/bg.webp", "assets/images/hero.webp", "assets/images/a.webp", "assets/images/b.webp", "assets/images/frog.webp", "assets/images/pond.webp", "assets/images/canal.webp", "assets/images/people.webp", "assets/images/bg.webp", "assets/images/bg.webp", "assets/images/bg.webp", "assets/images/crew.webp", "assets/images/monsters.webp", "assets/images/shell.webp", "assets/images/guards.webp", "assets/images/officers.webp", "assets/images/bg.webp", "assets/images/bg.webp", "assets/images/bg.webp", "assets/images/bg.webp", "assets/images/bg.webp", "assets/images/bg.webp", "assets/images/bg.webp", "assets/images/fest.webp", "assets/images/pose5.webp", "assets/images/bg.webp", "assets/images/bg.webp", "assets/images/bg.webp", "assets/images/bg.webp", "assets/images/bg.webp", "assets/images/bg.webp", "assets/images/bg.webp", "assets/images/bg.webp", "assets/images/bg.webp", "assets/images/keep8.webp", "assets/images/enemy8.webp", "assets/images/bg.webp", "assets/images/lane9.webp", "assets/images/bg.webp", "assets/images/bg.webp", "assets/images/locals9.webp", "assets/images/opPond.webp", "assets/images/opFlight.webp", "assets/images/titleSky.webp", "assets/images/day0.webp", "assets/images/plunge-continuity.webp", "assets/images/become.webp", "assets/images/skyReveal.webp", "assets/images/culture.webp"].map(k=>{let im=new Image();im.src=k;return im}),[cover,bg,hero,a,b,frog,pond,canal,people,island,blade,foes,crew,monsters,shell,guards,officers,beasts,yard,vapor0,vapor1,vapor2,vapor3,cavern,fest,pose5,arena5,foes5,forest6,captain6,wood6,deck7,crew7,memo7,ruu7,keep8,enemy8,down8,lane9,plaza9,dew9,locals9,opPond,opFlight,titleSky,day0,plunge,become,skyReveal,culture]=art;
 let reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;const clamp=(x,lo,hi)=>Math.max(lo,Math.min(x,hi)),W=1672,H=941,TAU=Math.PI*2;
 const motes=Array.from({length:36},()=>[Math.random()*1700,Math.random()*900,Math.random()*6,Math.random()*2+1]);
 function glow(a,b,r,col){let f=g.createRadialGradient(a,b,0,a,b,r);f.addColorStop(0,col);f.addColorStop(1,'transparent');g.fillStyle=f;g.fillRect(a-r,b-r,2*r,2*r)}
@@ -560,6 +560,9 @@ laneTrail(true)
  if(!reduced)air()
  return true
 }
+const moodSprites={};
+for(const k of ['firefly-unlit','firefly-happy','crab-happy','slime-happy']){const im=moodSprites[k]=new Image();im.src='assets/images/'+k+'.webp';art.push(im)}
+function moodSprite(k,x,y,h){const im=moodSprites[k];if(!im?.complete||!im.naturalWidth)return false;const w=im.width*h/im.height;g.drawImage(im,x-w/2,y-h,w,h);return true}
 function sprite(i,x,y,h,flip=false){let [a,b,w,z]=[[78,74,486,466],[738,142,365,400],[58,742,498,415],[621,711,628,432]][i];g.save();g.translate(x,y);if(flip)g.scale(-1,1);g.drawImage(frog,a,b,w,z,-h*w/z/2,-h,h*w/z,h);g.restore()}
 function oval(x,y,rx,ry,fill,stroke,width=3){g.beginPath();g.ellipse(x,y,rx,ry,0,0,TAU);if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=width;g.stroke()}}
 function pad(x,y,s,lit,brittle,face=0){
@@ -670,7 +673,7 @@ async function openTrack(id){
  let source=ctx.createBufferSource(),gain=ctx.createGain(),now=ctx.currentTime
  source.buffer=buffer;source.loop=phase!=='roll9'&&phase!=='openingShow';source.connect(gain);gain.connect(ctx.destination)
  gain.gain.setValueAtTime(.0001,now)
- gain.gain.linearRampToValueAtTime(id===23?.21:phase==='studio'||phase==='openingShow'?.68:.41,now+(id===32?1.1:.32))
+ gain.gain.linearRampToValueAtTime(id===23?.21:phase==='studio'||phase==='openingShow'?.68:id===30?.60:id===31?.34:id===25?.48:.41,now+(id===32?1.1:.32))
  if(phase==='openingShow'&&id===22){opEpoch=now-opAge;source.start(now,Math.min(51.99,opAge))}else if(phase==='roll9'&&id===21){rollClock9=now-roll9;source.start(now,Math.min(roll9,103.99))}else source.start(now)
  musicSource={source,gain,track:id}
  }catch{if(token===stamp){soundOff();text('note','音が再生できませんでした。もう一度「音を入れる」を押してね。')}}
@@ -1375,7 +1378,7 @@ sfx(code==='slice'?'slice':code==='ult'?'magic':'splash')
 }
 function damage(v){let f=fight;
 if(f.armor){if(f.response==='dodge'||f.attack==='magic'||f.attack==='ult'||f.attack==='help'){f.armor=false;labelAt(chapter===2&&f.index===1?820:1240,255,'霧が晴れた！','#bbffd5')}else v=Math.ceil(v*.5)}
-f.life=Math.max(0,f.life-v);f.flash=.18;burstAt(chapter===2&&f.index===1?820:chapter===2&&f.index===2?1410:1210,chapter===2&&f.index===1?565:chapter===2&&f.index===2?755:500,'#ffe795',27);labelAt(chapter===2&&f.index===1?820:chapter===2&&f.index===2?1410:1200,chapter===2&&f.index===1?390:334,'−'+v);sfx('hit')}
+f.life=Math.max(0,f.life-v);f.flash=.18;burstAt(f.first&&f.index===0?835:chapter===2&&f.index===1?820:chapter===2&&f.index===2?1410:1210,chapter===2&&f.index===1?565:chapter===2&&f.index===2?755:500,'#ffe795',27);labelAt(f.first&&f.index===0?835:chapter===2&&f.index===1?820:chapter===2&&f.index===2?1410:1200,chapter===2&&f.index===1?390:334,'−'+v);sfx('hit')}
 function recover(n){let f=fight;let v=Math.min(f.max-f.hp,n);f.hp+=v;labelAt(340,322,'＋'+v,'#a8ffb5');burstAt(342,550,'#8cffc4')}
 function resolveAttack(){
 let f=fight;f.did=true;
@@ -1469,13 +1472,13 @@ if(f.index===0)ey-=Math.max(0,Math.sin(z*3.3))*55
 if(!waterFight&&(!f.first||f.index===2))oval(ex,ey,100,15,'#061c3177');if(f.armor){glow(ex,ey-197,383,'#9414bb');for(let i=0;i<4;i++)oval(ex,ey-201,290+i*6+Math.sin(z*4)*7,264+i*7,null,'#ddaaff89',6);battleText('霧のよろい',ex,825,45,'#f5c9ff')}
 if(f.boost||U==='charge'||rush){glow(ex,ey-h*.55,280,'#f25e83');for(let i=0;i<4;i++){let a=(z*1.25+i/4)%1;oval(ex,ey-h*a,190+70*a,36,null,'rgba(255,212,164,'+(1-a)+')',6)}}
 g.save();if(f.flash>.09)g.globalAlpha=.73;
-if(f.life>0){for(let j=0;j<8;j++){const v=t*1.3+TAU*j/8;glow(ex+h*.44*Math.sin(v),ey-h*.55+h*.36*Math.cos(v),h*.37,'rgba(150,41,223,'+(.15+.63*f.life/f.spec.hp)+')')}}g.drawImage(f.first?monsters:foes,sx,sy,sw,sh,ex-w/2,ey-h,w,h);g.restore()
+if(f.life>0){for(let j=0;j<8;j++){const v=t*1.3+TAU*j/8;glow(ex+h*.44*Math.sin(v),ey-h*.55+h*.36*Math.cos(v),h*.37,'rgba(150,41,223,'+(.15+.63*f.life/f.spec.hp)+')')}}if(!(f.first&&f.index===1&&moodSprite('firefly-unlit',ex,ey,h)))g.drawImage(f.first?monsters:foes,sx,sy,sw,sh,ex-w/2,ey-h,w,h);g.restore()
 if(f.bind){for(let k=0;k<3;k++)oval(ex,ey-h*.3-k*35,217,42,null,'#78f0fcab',7)}
 }else{
-let [sx,sy,sw,sh]=f.spec.art,h=f.spec.height*.65;if(waterFight){happyTadpole(0,835,705,190,1)}else{glow(1254,612,290,'#ffe399');g.drawImage(f.first?monsters:foes,sx,sy,sw,sh,1267-h*sw/sh/2,720-h,h*sw/sh,h)}
+let [sx,sy,sw,sh]=f.spec.art,h=f.spec.height*.65;if(waterFight){happyTadpole(0,835,705,190,1)}else{glow(1254,612,290,'#ffe399');if(!(f.first&&f.index===1&&moodSprite('firefly-happy',1267,720,h))&&!(f.first&&f.index===2&&moodSprite('crab-happy',1267,720,h)))g.drawImage(f.first?monsters:foes,sx,sy,sw,sh,1267-h*sw/sh/2,720-h,h*sw/sh,h)}
 for(let i=0;i<8;i++)spark(1260+Math.sin(i*1.3+z)*246,534+Math.cos(i*1.3+z)*173,14)
 }
-if(rush&&!f.rush){let v=q*q,rad=f.hit>=33?92:64,xx=1140-v*769,yy=ey-138+v*(638-(ey-138))-Math.sin(v*Math.PI)*140;for(let k=4;k>=0;k--){g.save();g.globalAlpha=1-k*.19;orb(xx+k*44,yy-k*17,rad*(1-k*.11),'#cd57eb');g.restore()}}
+if(rush&&!f.rush){let v=q*q,rad=f.hit>=33?92:64,xx=(waterFight?ex:1140)-v*((waterFight?ex:1140)-px),yy=ey-138+v*(638-(ey-138))-Math.sin(v*Math.PI)*140;for(let k=4;k>=0;k--){g.save();g.globalAlpha=1-k*.19;orb(xx+k*44,yy-k*17,rad*(1-k*.11),'#cd57eb');g.restore()}}
 oval(px,floor,125,23,'#0b2b395f')
 if(f.frog)sprite(swing||rush&&ev?3:2,px,py,swing?217:244)
 else{
@@ -2112,7 +2115,7 @@ function paintMap1(){
  let wet=growth.waterShown||0
  for(let i=0;i<4;i++){const road0=roads1[i],open=i<3?wet>=i+1:wet===3
   road(g,road0,35,'#183c54');road(g,road0,25,open?'#39cadd':'#8e8f83')
-  if(open){let m=measurePath(road0);for(let j=0;j<Math.floor(m.len/65);j++){let [x,y,a]=along(m,(j*65+(t*67)%65)%m.len);g.save();g.translate(x,y);g.rotate(a);g.fillStyle='#d5fff7';g.beginPath();g.moveTo(-7,12);g.lineTo(0,-12);g.lineTo(7,12);g.lineTo(0,5);g.fill();g.restore()}}
+  if(open){let m=measurePath([...road0].reverse());for(let j=0;j<Math.floor(m.len/65);j++){let [x,y,a]=along(m,(j*65+(t*67)%65)%m.len);g.save();g.translate(x,y);g.rotate(a);g.fillStyle='#d5fff7';g.beginPath();g.moveTo(-7,12);g.lineTo(0,-12);g.lineTo(7,12);g.lineTo(0,5);g.fill();g.restore()}}
  }
  for(let j=1;j<=3;j++){let [x,y]=wetSpots[j];box(x+12,y-64,56,45,wet>=j?'#3da9a4':'#863b65',6,'#fff1b3');battleText(wet>=j?'開':'閉',x+40,y-32,26,'#fff')}
  let idx=mapMove?mapMove.to:Math.max(0,gateNames.indexOf(loc)>=0?gateNames.indexOf(loc):growth.fieldAt||0)
@@ -2319,7 +2322,7 @@ friendArt=function(i,clear){
  let spec=marshEnemies[i],[u,v,w,h]=spec.art
  function monster(x,y,hh){g.drawImage(monsters,u,v,w,h,x-hh*w/h/2,y-hh,hh*w/h,hh)}
  let z=Math.sin(t*3)*7
- monster(i===2?1060:1160,(i===2?850:755)+z,i===2?315:330)
+ if(!(i===1&&moodSprite(clear?'firefly-happy':'firefly-unlit',1160,755+z,330))&&!(i===2&&clear&&moodSprite('crab-happy',1060,850+z,315)))monster(i===2?1060:1160,(i===2?850:755)+z,i===2?315:330)
  if(!clear)for(let j=0;j<9;j++){let a=t*.85+j*2.4;glow(1160+190*Math.cos(a),515+126*Math.sin(a*2),100,'#ae60ef90')}
  else for(let j=0;j<8;j++)spark(900+j*73,385+60*Math.sin(t+j),12)
  if(i===0){monster(clear?935:1470,815,105);monster(clear?1050:1560,855,95)}
@@ -3176,7 +3179,7 @@ portrait=function(l){
 function drawTile2(im,i){let sw=im.width/2,sh=im.height/2;drawFill(g,im,(i%2)*sw,Math.floor(i/2)*sh,sw,sh,0,0,W,H)}
 function backdrop2(i){drawTile2(ch2Bg,i)}
 function ch2Hero(x,y,h=620,pose=0){let [sx,sy,sw,sh]=[[12,0,450,506],[511,6,512,500],[1068,0,443,506],[16,512,426,512],[479,528,564,496],[1054,517,450,507]][row*3+pose];g.drawImage(ch2Blade,sx,sy,sw,sh,x-h*sw/sh/2,y-h,h*sw/sh,h)}
-function ch2Foe(i,x,y,h,clear=false){let [sx,sy,sw,sh]=encounters[i].art;if(!clear){for(let j=0;j<5;j++)glow(x+Math.cos(t+j)*h*.45,y-h*.5+Math.sin(t+j)*h*.35,h*.55,'#7c2ca166')}g.drawImage(ch2Foes,sx,sy,sw,sh,x-h*sw/sh/2,y-h,h*sw/sh,h)}
+function ch2Foe(i,x,y,h,clear=false){if(i===0&&clear&&moodSprite('slime-happy',x,y,h))return;let [sx,sy,sw,sh]=encounters[i].art;if(!clear){for(let j=0;j<5;j++)glow(x+Math.cos(t+j)*h*.45,y-h*.5+Math.sin(t+j)*h*.35,h*.55,'#7c2ca166')}g.drawImage(ch2Foes,sx,sy,sw,sh,x-h*sw/sh/2,y-h,h*sw/sh,h)}
 function tinyMinamo(x=675,y=850,h=210){sprite(0,x,y,h)}
 function office2(i,magic,x=1170,y=500,r=280){let im=magic&&i>=5&&![7,8,11].includes(i)?crew:null;g.save();glow(x,y,r*1.35,'#9feffe77');g.beginPath();g.roundRect(x-r,y-r,r*2,r*2,28);g.clip();if(im){let j=i-5;drawFill(g,im,j%4*443.5,Math.floor(j/4)*443.5,443.5,443.5,x-r,y-r,2*r,2*r)}else{drawHead(g,i,magic,x-r,y-r,2*r)}g.restore();if(magic)cast(x,y+r,clamp((t-lineTime)/2,0,1),r*2)}
 function mapTwo(lost=false){
@@ -3859,4 +3862,11 @@ render=function(){
  }
 };
 
+// Keep the approach to the stopped evening clock visually continuous.
+const beforeDuskRender=render;
+render=function(){beforeDuskRender();
+ if(chapter===0&&inStory&&minutes>=955&&minutes<1025&&['talk','drum'].includes(phase)&&['drum','drumDay','steps0','turnRoad','valleyGap','valleyDone','curveDone'].includes(scene)){
+   g.save();g.globalCompositeOperation='multiply';const tint=g.createLinearGradient(0,0,0,H*.75);tint.addColorStop(0,'rgba(255,181,114,.34)');tint.addColorStop(.42,'rgba(255,207,160,.18)');tint.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=tint;g.fillRect(0,0,W,H);g.restore()
+ }
+};
 Promise.all(art.map(i=>i.decode())).then(()=>{$('book').disabled=false;$('albumBtn').disabled=false;$('mapBtn').disabled=false;curtain0();requestAnimationFrame(frame)}).catch(()=>text('speech','画像を読み込めません。ファイルを保存してブラウザで開いてください。'))

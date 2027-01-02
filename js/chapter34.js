@@ -251,7 +251,7 @@ function go(i,line=0){
  stop34();ix=i;node=books[chapter][i];game=null;fx=null;entered=t;
  if(!node)return finish();
  preload(chapter);prefetchCuts(chapter,i);lastVisual='';loc=node.place;growth.ch34Line=line;saveStory('c'+chapter+'-'+i);
- set('ch34','ch34',titles[chapter]);document.documentElement.setAttribute('data-ch34','true');clock34();setGoal(node.title);
+ set('ch34','ch34',titles[chapter]);document.documentElement.setAttribute('data-ch34','true');clock34();setGoal(node.title.replaceAll('主人公',name));
  if(node.kind==='talk'){
   talk(node.lines.map(([a,s])=>expand34(a,s)),()=>go(ix+1));
   if(line>0){lineNo=Math.min(line,lines.length-1);showLine()}
@@ -487,7 +487,7 @@ function chainPaint(){
  composedCut('04chain-release',0,1);
  const x=W*.71,y=H*.29;g.save();g.strokeStyle='#ffe599';g.lineWidth=5;g.globalAlpha=.75+.2*Math.sin(t*4);g.beginPath();g.arc(x,y,64+Math.sin(t*3)*5,0,TAU);g.stroke();g.restore();
 }
-function cinemaStart(){if(node.kind==='blueFinish'){growth.blueFlash=true;award();checkpoint();sound34('Transform',.55);}else if(node.kind==='flightCinema')sound34('Wind',.6);else if(node.kind==='waterCinema')sound34('River-Purify',.5);else if(node.kind==='chainCinema'){}else if(node.kind==='lionFinish'){}else if(node.kind==='shiroBlast')sound34('Wind',.55);else if(node.kind==='arrows')sound34('Cliff-Collapse',.8);set('ch34Cinema','ch34',titles[chapter]);clock34();let duration={flightCinema:5,waterCinema:4,chainCinema:3.5,shiroBlast:3,blueFinish:6,lionFinish:3.5,arrows:5.5}[node.kind];game={kind:'cinema',start:t,duration};setGoal(node.kind==='blueFinish'?'主人公の剣':node.kind==='arrows'?'五人の副会長':node.title);panel(node.kind==='arrows'?'五人の副会長':node.title,'',[],'演出中');}
+function cinemaStart(){if(node.kind==='blueFinish'){growth.blueFlash=true;award();checkpoint();sound34('Transform',.55);}else if(node.kind==='flightCinema')sound34('Wind',.6);else if(node.kind==='waterCinema')sound34('River-Purify',.5);else if(node.kind==='chainCinema'){}else if(node.kind==='lionFinish'){}else if(node.kind==='shiroBlast')sound34('Wind',.55);else if(node.kind==='arrows')sound34('Cliff-Collapse',.8);set('ch34Cinema','ch34',titles[chapter]);clock34();let duration={flightCinema:5,waterCinema:4,chainCinema:3.5,shiroBlast:3,blueFinish:6,lionFinish:3.5,arrows:5.5}[node.kind];game={kind:'cinema',start:t,duration};setGoal(node.kind==='blueFinish'?name+'の剣':node.kind==='arrows'?'五人の副会長':node.title);panel(node.kind==='arrows'?'五人の副会長':node.title.replaceAll('主人公',name),'',[],'演出中');}
 function imageWhole(im,x=0,y=0,w=W,h=H){if(ready(im))drawFill(g,im,0,0,im.width,im.height,x,y,w,h)}
 function bg34(n){
  const id=artFor(n),im=id==='keep8'?keep8:asset(id);
